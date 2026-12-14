@@ -5,6 +5,7 @@
 <h1 align="center">Case File: Automation</h1>
 <p align="center"><b>Byte's Student Toolkit</b> · a UGAHacks 12 workshop<br>
 7 automations that actually help with school, and how to build your own.</p>
+<p align="center"><a href="https://ugahacks12-automation-workshop.vercel.app"><b>Follow along on the interactive walkthrough →</b></a></p>
 
 ---
 

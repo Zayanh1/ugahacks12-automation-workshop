@@ -12,3 +12,6 @@ venv/
 
 # local tooling
 .vercel/
+
+.vercel
+.env*
