@@ -2,7 +2,7 @@
 
 **Title:** *Case File: Automation — Build Your Student Toolkit with Byte*
 **Length:** 30 min (≈20 min live demo + hands-on). Everyone has a laptop.
-**Repo:** your GitHub, e.g. `github.com/<you>/byte-student-toolkit`
+**Repo:** your GitHub, e.g. [github.com/Zayanh1/ugahacks12-automation-workshop](https://github.com/Zayanh1/ugahacks12-automation-workshop)
 
 ## The pitch
 > "You'll leave with a toolkit that cleans your Downloads, sets up your class folders, tells you what's due on eLC this week, and gets your homework ready to submit, and it keeps running after today. You'll also learn how to build the next one yourself."
@@ -127,7 +127,7 @@ For chores the toolkit doesn't cover:
 ## 5. Repo layout
 
 ```
-byte-student-toolkit/
+ugahacks12-automation-workshop/
 ├─ README.md               # UH12 banner; quickstart per OS; one section per tool
 ├─ byte.py                 # setup | toolkit | schedule | build | quests
 ├─ shell/

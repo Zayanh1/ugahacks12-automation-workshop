@@ -34,8 +34,8 @@ Plus the **Case Builder**, which asks you a few questions and writes your own au
 
 **1. Get the code**: click the green **Code** button above → **Download ZIP** and unzip it, or:
 ```
-git clone https://github.com/Zayanh1/byte-student-toolkit.git
-cd byte-student-toolkit
+git clone https://github.com/Zayanh1/ugahacks12-automation-workshop.git
+cd ugahacks12-automation-workshop
 ```
 
 **2. Try a shell tool (nothing to install)**
