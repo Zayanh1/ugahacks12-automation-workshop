@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Case File: Automation</title>
-<meta name="description" content="Build seven automations that clean your Downloads, track your eLC deadlines and get homework ready to submit. A UGAHacks 12 workshop.">
+<meta name="description" content="UGAHacks 12 automation workshop walkthrough.">
 <meta property="og:title" content="Case File: Automation · UGAHacks 12">
-<meta property="og:description" content="Seven student automations, and how to build your own.">
 <meta property="og:image" content="img/byte-detective.png">
 <link rel="icon" href="img/byte-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -228,6 +227,7 @@ th{font-family:var(--head);font-weight:500;font-size:15px;color:var(--soft)}
 .res .d.none{font-weight:400;color:var(--soft)}
 .res.focus{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
 .hint{border-radius:8px;padding:14px 16px;margin-top:14px;font-size:15.5px;background:light-dark(#F7E3C4,#3A2A12)}
+.hint:empty{display:none}
 .hint.won{background:light-dark(#DCEBDD,#173322)}
 .hint b{font-family:var(--head);font-weight:600;font-size:19px;display:block;margin-bottom:2px}
 .gen{margin-top:14px}
@@ -278,15 +278,12 @@ footer a{color:var(--paper)}
     <div class="board">
       <div class="logo-slip"><img class="logo" src="img/uh12-logo.png" alt="UGAHacks 12"></div>
       <h1>Case File: Automation</h1>
-      <p>Build seven automations that clean up your Downloads, tell you what's due on eLC, and get your homework ready to submit. Then build one of your own.</p>
-      <div class="chalk-meta"><span>30 minutes</span><span>Windows or Mac</span><span>No experience needed</span></div>
       <div class="btns">
-        <a class="btn plum" href="#setup">Open the case</a>
+        <a class="btn plum" href="#setup">Setup</a>
         <a class="btn ghost" href="https://github.com/Zayanh1/ugahacks12-automation-workshop">Get the code</a>
       </div>
     </div>
     <div class="detective">
-      <div class="badge-note">Every tool previews first, never deletes, and can undo.</div>
       <img src="img/byte-detective.png" alt="Byte the bulldog in a detective hat and trench coat">
     </div>
   </div>
@@ -297,9 +294,7 @@ footer a{color:var(--paper)}
 <section class="band" id="hook">
   <div class="wrap hook">
     <div>
-      <div class="time">3 min</div>
       <h2>First, count the evidence</h2>
-      <p class="lede">How many files are sitting in your Downloads folder right now? Guess, then run this one line in a terminal. It's your first automation.</p>
       <div class="cmd"><pre><code data-mac="ls ~/Downloads | wc -l">(Get-ChildItem ~/Downloads).Count</code></pre></div>
       <p class="small win-only">Open a terminal: press the Windows key, type <b>PowerShell</b>, press Enter.</p>
       <p class="small mac-only">Open a terminal: press Command + Space, type <b>Terminal</b>, press Enter.</p>
@@ -323,9 +318,7 @@ footer a{color:var(--paper)}
 <!-- setup -->
 <section class="band" id="setup" style="padding-top:0">
   <div class="wrap">
-    <div class="time">4 min</div>
     <h2>Get the toolkit on your laptop</h2>
-    <p class="lede">Tick each step off as you go. This page remembers your progress.</p>
     <ol class="checks" id="setup-checks">
       <li data-k="s1"><label><input type="checkbox">Get the code</label>
         <div class="body">
@@ -344,12 +337,11 @@ footer a{color:var(--paper)}
       <li data-k="s3"><label><input type="checkbox">Check you have Python (3.9 or newer)</label>
         <div class="body">
           <div class="cmd"><pre><code data-mac="python3 --version">python --version</code></pre></div>
-          <p class="small win-only">Nothing? Run <code>winget install Python.Python.3.12</code>, then close and reopen PowerShell. You can still do the shell part without Python.</p>
-          <p class="small mac-only">If a box asks to install command line developer tools, click Install. You can still do the shell part while it downloads.</p>
+          <p class="small win-only">Nothing? Run <code>winget install Python.Python.3.12</code>, then close and reopen PowerShell.</p>
+          <p class="small mac-only">If a box asks to install command line developer tools, click Install.</p>
         </div></li>
       <li data-k="s4"><label><input type="checkbox">Build the practice folder</label>
         <div class="body">
-          <p>Fake files to try every tool on, so nothing touches your real stuff until you decide.</p>
           <div class="cmd"><pre><code data-mac="python3 byte.py reset">python byte.py reset</code></pre></div>
           <p class="small">No Python yet? This makes just the practice Downloads folder:</p>
           <div class="cmd"><pre><code data-mac="bash shell/mac/reset_practice.sh">powershell -ExecutionPolicy Bypass -File shell\windows\reset_practice.ps1</code></pre></div>
@@ -363,9 +355,7 @@ footer a{color:var(--paper)}
 <!-- the loop -->
 <section class="band green" id="loop">
   <div class="wrap">
-    <div class="time" style="color:#CFE0CF">2 min</div>
     <h2>Every automation is the same five steps</h2>
-    <p class="lede">This is the real Downloads Rescue script, trimmed. Pick a step to see where it lives in the code.</p>
     <div class="steps" id="steps" role="group" aria-label="Automation steps"></div>
     <div class="loop">
       <div class="code" id="loop-code" aria-label="Script excerpt"></div>
@@ -379,9 +369,7 @@ footer a{color:var(--paper)}
   <div class="wrap">
     <div class="head-row">
       <div>
-        <div class="time">7 min</div>
         <h2>Level 1: shell scripts, nothing to install</h2>
-        <p class="lede">An automation is just commands you'd type yourself, saved in a file. These ones run in <span data-mac="Terminal (zsh / bash)">PowerShell</span>, which is already on your laptop.</p>
       </div>
       <img src="img/byte-wink.png" alt="">
     </div>
@@ -389,21 +377,20 @@ footer a{color:var(--paper)}
     <div class="grid2">
       <div class="file">
         <div class="tab">Study Mode</div>
-        <p>Opens eLC, UGAMail and your study links, then runs a focus timer. Your laptop says out loud when to take a break. The demo version uses 15-second rounds.</p>
+        <p>Opens eLC, UGAMail and your study links, then runs a focus timer. Your laptop says out loud when to take a break.</p>
         <div class="cmd"><pre><code data-mac="bash shell/mac/study_mode.sh --demo">powershell -ExecutionPolicy Bypass -File shell\windows\study_mode.ps1 -Demo</code></pre></div>
-        <p class="small">Make it yours: open <code data-mac="shell/mac/study_mode.sh">shell\windows\study_mode.ps1</code> and change the links under <b>YOUR SETTINGS</b>. That's your first edit.</p>
+        <p class="small">Make it yours: open <code data-mac="shell/mac/study_mode.sh">shell\windows\study_mode.ps1</code> and change the links under <b>YOUR SETTINGS</b>.</p>
       </div>
       <div class="file">
         <div class="tab">Semester Setup</div>
-        <p>Makes a folder for every class, each with Lectures, Homework, Exams and Notes. Safe to run again: it only creates what's missing.</p>
+        <p>Makes a folder for every class, each with Lectures, Homework, Exams and Notes.</p>
         <div class="cmd"><pre><code data-mac="bash shell/mac/semester_setup.sh --practice">powershell -ExecutionPolicy Bypass -File shell\windows\semester_setup.ps1 -Practice</code></pre></div>
         <p class="small">Your own classes: <code data-mac="bash shell/mac/semester_setup.sh CSCI-1302 MATH-2250">... semester_setup.ps1 -Classes CSCI-1302,MATH-2250</code></p>
       </div>
     </div>
 
     <div class="file" style="margin-top:44px">
-      <div class="tab">Downloads Rescue · try it here</div>
-      <p>Sorts loose files into folders by type. Press the buttons in order. They do exactly what the real script does to the practice folder, then run the same command yourself.</p>
+      <div class="tab">Downloads Rescue</div>
       <div class="sim-bar">
         <button type="button" class="pv" id="sim-preview">Preview</button>
         <button type="button" class="go" id="sim-apply"><span data-mac="--apply">-Apply</span></button>
@@ -417,9 +404,9 @@ footer a{color:var(--paper)}
         </div>
         <div class="term" id="sim-term" aria-live="polite"></div>
       </div>
-      <p class="small" style="margin-top:12px">Now for real, on the practice folder:</p>
+      
       <div class="cmd"><pre><code data-mac="bash shell/mac/downloads_rescue.sh --practice">powershell -ExecutionPolicy Bypass -File shell\windows\downloads_rescue.ps1 -Practice</code></pre></div>
-      <p class="small">Leave off <code data-mac="--practice">-Practice</code> to preview your real Downloads. It still changes nothing until you add <code data-mac="--apply">-Apply</code>.</p>
+      
     </div>
   </div>
 </section>
@@ -429,9 +416,7 @@ footer a{color:var(--paper)}
   <div class="wrap">
     <div class="head-row">
       <div>
-        <div class="time">6 min</div>
         <h2>Level 2: Python tools that chain together</h2>
-        <p class="lede">When the rules get smarter (calendars, zip files, matching class names), switch to a real language. Same code on Windows and Mac, and nothing extra to install.</p>
       </div>
       <img src="img/byte-paw.png" alt="">
     </div>
@@ -440,16 +425,15 @@ footer a{color:var(--paper)}
       <div class="file">
         <div class="tab">Class Sorter</div>
         <div class="chain"><span class="node">Semester Setup makes the folders</span><span class="arr">→</span><span class="node">Class Sorter fills them</span></div>
-        <p>Finds class files by course code and keywords, and picks the subfolder from words like <i>hw</i>, <i>lecture</i> or <i>quiz</i>. Everything else stays put.</p>
+        <p>Finds class files by course code and keywords, and picks the subfolder from words like <i>hw</i>, <i>lecture</i> or <i>quiz</i>.</p>
         <div class="cmd"><pre><code data-mac="python3 tools/class_sorter.py --practice --apply">python tools/class_sorter.py --practice --apply</code></pre></div>
         <div class="tree" id="tree"></div>
       </div>
       <div class="file">
         <div class="tab">Deadline Radar</div>
-        <p>Reads your eLC calendar and shows what's due in the next 7 days. Schedule it for 8am and it shows up as a notification.</p>
+        <p>Reads your eLC calendar and shows what's due in the next 7 days.</p>
         <div class="cmd"><pre><code data-mac="python3 tools/deadline_radar.py --practice">python tools/deadline_radar.py --practice</code></pre></div>
         <div class="tbl"><table id="radar"><thead><tr><th></th><th>Due</th><th>What</th><th>Class</th></tr></thead><tbody></tbody></table></div>
-        <p class="small" style="margin-top:8px">Sample deadlines, counted from right now.</p>
       </div>
       <div class="file">
         <div class="tab">Submit Ready</div>
@@ -460,7 +444,7 @@ footer a{color:var(--paper)}
       </div>
       <div class="file">
         <div class="tab">Backup Vault</div>
-        <p>Zips your Classes folder into OneDrive, iCloud Drive or Google Drive (whichever you have) and keeps the newest 5. One less thing to panic about in finals week.</p>
+        <p>Zips your Classes folder into OneDrive, iCloud Drive or Google Drive (whichever you have) and keeps the newest 5.</p>
         <div class="cmd"><pre><code data-mac="python3 tools/backup_vault.py --practice">python tools/backup_vault.py --practice</code></pre></div>
         <p class="small">Drop <code>--practice</code> and it backs up your real <code>~/Classes</code>.</p>
       </div>
@@ -473,9 +457,7 @@ footer a{color:var(--paper)}
   <div class="wrap">
     <div class="head-row">
       <div>
-        <div class="time">8 min</div>
         <h2>Level 3: make it yours, and make it run without you</h2>
-        <p class="lede">Tell Byte about yourself once, schedule the tools you want, then build an automation nobody wrote for you.</p>
       </div>
       <img src="img/byte-wave.png" alt="">
     </div>
@@ -490,8 +472,8 @@ footer a{color:var(--paper)}
       <div class="file">
         <div class="tab">Schedule it</div>
         <div class="cmd"><pre><code data-mac="python3 byte.py schedule">python byte.py schedule</code></pre></div>
-        <p>Pick a tool and a time. Byte shows the exact <span data-mac="launchd">Task Scheduler</span> command and asks before adding anything. Start with <b>Deadline Radar, every morning at 8:00</b>.</p>
-        <p class="small">Changed your mind? <code data-mac="python3 byte.py unschedule">python byte.py unschedule</code></p>
+        <p>Pick a tool and a time. It shows the <span data-mac="launchd">Task Scheduler</span> command and asks before adding anything.</p>
+        <p class="small">Remove: <code data-mac="python3 byte.py unschedule">python byte.py unschedule</code></p>
         <p class="small mac-only">If a scheduled tool can't see Downloads, allow it in System Settings → Privacy &amp; Security → Files and Folders.</p>
       </div>
     </div>
@@ -500,7 +482,7 @@ footer a{color:var(--paper)}
       <div class="tab">Case Builder · first match wins</div>
       <div class="grid2">
         <div>
-          <p>The Case Builder (<code data-mac="python3 byte.py build">python byte.py build</code>) asks a few questions and writes a script you own. Its core is a list of rules, checked from top to bottom. Try it here.</p>
+          <p>The Case Builder (<code data-mac="python3 byte.py build">python byte.py build</code>) asks a few questions and writes a script you own. Rules are checked top to bottom.</p>
           <div class="rules" id="rules"></div>
           <button type="button" class="add" id="add-rule" style="margin-top:10px;width:100%">Add a rule</button>
           <p class="small" style="margin-top:8px">A rule starting with a dot matches the file ending (<code>.pdf</code>). Anything else matches a word anywhere in the name (<code>resume</code>).</p>
@@ -513,7 +495,6 @@ footer a{color:var(--paper)}
       </div>
       <div class="gen">
         <h3>The rules, as code</h3>
-        <p class="small">This is STEP 3 of the Python script the Case Builder writes. Paste it over the <code>RULES</code> in your own script.</p>
         <div class="cmd"><pre><code id="gen-code"></code></pre></div>
       </div>
     </div>
@@ -522,14 +503,13 @@ footer a{color:var(--paper)}
       <div class="tab">Ask an AI, safely</div>
       <div class="grid2">
         <div class="guess">
-          <p>For chores no template covers, give a chatbot this prompt. It asks for the same five steps and the same safety rules.</p>
           <div class="field"><label for="ai-task">The chore, in one sentence</label><textarea id="ai-task" placeholder="Rename my lecture recordings to include the class and date"></textarea></div>
           <div class="field"><label for="ai-lang">Language</label><select id="ai-lang"><option>Python</option><option>PowerShell</option><option>Bash</option></select></div>
           <div class="field"><label for="ai-folder">The only folder it may touch</label><input id="ai-folder" value="~/Downloads"></div>
         </div>
         <div>
           <div class="cmd"><pre style="white-space:pre-wrap"><code id="ai-out"></code></pre></div>
-          <p class="small"><b>Before you run what it gives you:</b> find the five steps, check it only touches your folder, search for <i>delete</i> or <i>remove</i>, and run the preview first. The AI writes it, but you check it.</p>
+          <p class="small"><b>Before you run what it gives you:</b> find the five steps, check it only touches your folder, search for <i>delete</i> or <i>remove</i>, and run the preview first.</p>
         </div>
       </div>
     </div>
@@ -540,7 +520,7 @@ footer a{color:var(--paper)}
 <section class="band gold" id="quests">
   <div class="wrap">
     <h2>Side quests</h2>
-    <p class="lede">Finished early, or doing this at home? Pick any. Solutions are in <a href="https://github.com/Zayanh1/ugahacks12-automation-workshop/blob/main/solutions/SOLUTIONS.md">solutions/SOLUTIONS.md</a>.</p>
+    <p>Solutions: <a href="https://github.com/Zayanh1/ugahacks12-automation-workshop/blob/main/solutions/SOLUTIONS.md">solutions/SOLUTIONS.md</a></p>
     <div class="progress"><div class="tr"><i id="q-bar"></i></div><b id="q-count">0 of 10</b></div>
     <div class="qgroups" id="quest-groups"></div>
     <div class="stamp" id="stamp"><span>Case closed</span><img src="img/byte-face.png" alt=""></div>
@@ -613,13 +593,9 @@ document.querySelectorAll('.cmd').forEach(box => {
 function verdict(){
   const g = $('#guess').value, a = $('#actual').value;
   store.set('hook', {g, a});
-  if (a === '') { $('#verdict').textContent = g ? 'Locked in. Now run the line.' : ''; return; }
+  if (a === '') { $('#verdict').textContent = ''; return; }
   const n = +a, off = g === '' ? '' : ` You guessed ${Math.abs(n - +g) <= Math.max(5, n * .1) ? 'it almost exactly' : (+g < n ? 'low by ' + (n - +g) : 'high by ' + (+g - n))}.`;
-  const line = n < 40 ? 'Suspiciously tidy. Byte is watching you.'
-    : n < 150 ? 'A normal amount of chaos. Easy case.'
-    : n < 500 ? 'That is a real mess. Downloads Rescue was made for this.'
-    : 'Byte has seen things. Big case, big payoff.';
-  $('#verdict').textContent = `${n} files. ${line}${off}`;
+  $('#verdict').textContent = `${n} files.${off}`;
 }
 const hk = store.get('hook', {g: '', a: ''});
 $('#guess').value = hk.g; $('#actual').value = hk.a;
@@ -724,7 +700,7 @@ function renderLoop(){
   $('#loop-code').innerHTML = LOOP[os].map(([s, line]) => `<div class="${s === step ? 'hi' : ''}${line.trim().startsWith('#') ? ' c' : ''}">${esc(line) || ' '}</div>`).join('');
   const [name, q, body, eg] = STEPS[step - 1];
   const flag = os === 'mac' ? '--apply' : '-Apply';
-  $('#loop-explain').innerHTML = `<h3>${step}. ${name}: ${q}</h3><p>${body.replace('the apply flag', '<code>' + flag + '</code>')}</p><div class="eg">${esc(eg)}</div><div class="loop-side"><img src="img/byte-back.png" alt=""></div>`;
+  $('#loop-explain').innerHTML = `<h3>${step}. ${name}</h3><p>${body.replace('the apply flag', '<code>' + flag + '</code>')}</p><div class="loop-side"><img src="img/byte-back.png" alt=""></div>`;
 }
 
 /* ---------- Downloads Rescue simulator ---------- */
@@ -857,7 +833,7 @@ function renderResults(){
     ? '<b>Cracked it.</b>The resume rule now comes first, so it wins. Rules are checked top to bottom, and the first match decides. That one idea is the whole DECIDE step.'
     : hasResume
       ? `<b>Why did resume_final_FINAL.pdf go to ${esc(first || 'nowhere')}?</b>It matches two rules, and the one higher up wins. Use the arrows to move the resume rule above .pdf.`
-      : '<b>Your rules, your folders.</b>Add a rule with a word like resume or syllabus and watch where things land.';
+      : '';
   const lines = rules.filter(r => cleanP(r.p).trim()).map(r => `    ${JSON.stringify(cleanP(r.p).trim())}: ${JSON.stringify(r.f.trim() || 'Sorted')},`);
   $('#gen-code').textContent = `RULES = {\n${lines.join('\n')}\n}`;
 }
