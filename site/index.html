@@ -67,7 +67,9 @@ button,input,select,textarea{font:inherit;font-size:16px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .board{position:relative;background:radial-gradient(ellipse at 40% 35%,#2A6638,#163F21 75%);border:clamp(10px,1.6vw,16px) solid var(--sepia);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 60px rgba(0,0,0,.35),0 18px 0 -6px rgba(101,50,21,.35),0 24px 40px rgba(60,40,0,.35);padding:clamp(22px,4vw,48px);color:var(--paper)}
 .board::after{content:"";position:absolute;left:8%;right:8%;bottom:-26px;height:12px;background:var(--sepia);border-radius:2px 2px 4px 4px;box-shadow:0 6px 10px rgba(0,0,0,.25)}
-.board .logo{width:min(320px,70%);filter:brightness(0) invert(.96) sepia(.15);margin-bottom:18px;opacity:.95}
+.logo-slip{position:relative;display:inline-block;background:#F7F4E5;padding:12px 18px 10px;margin:0 0 22px;transform:rotate(-2deg);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.logo-slip::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:20px;margin-left:-42px;background:rgba(248,198,44,.85);transform:rotate(3deg)}
+.board .logo{width:min(280px,62vw);display:block}
 .board h1{font-size:clamp(40px,6.4vw,64px);font-weight:700;color:var(--paper);text-shadow:0 0 1px rgba(255,255,255,.4)}
 .board p{font-size:18px;color:#E7EADF}
 .chalk-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:#CFE0CF;margin:6px 0 22px}
@@ -274,7 +276,7 @@ footer a{color:var(--paper)}
 <section class="band hero">
   <div class="wrap">
     <div class="board">
-      <img class="logo" src="img/uh12-logo.png" alt="UGAHacks 12">
+      <div class="logo-slip"><img class="logo" src="img/uh12-logo.png" alt="UGAHacks 12"></div>
       <h1>Case File: Automation</h1>
       <p>Build seven automations that clean up your Downloads, tell you what's due on eLC, and get your homework ready to submit. Then build one of your own.</p>
       <div class="chalk-meta"><span>30 minutes</span><span>Windows or Mac</span><span>No experience needed</span></div>
