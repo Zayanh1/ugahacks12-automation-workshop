@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case File: Automation</title>
+<meta name="description" content="Build seven automations that clean your Downloads, track your eLC deadlines and get homework ready to submit. A UGAHacks 12 workshop.">
+<meta property="og:title" content="Case File: Automation · UGAHacks 12">
+<meta property="og:description" content="Seven student automations, and how to build your own.">
+<meta property="og:image" content="img/byte-detective.png">
+<link rel="icon" href="img/byte-face.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#F7F4E5;--ink:#0D1E2E;--gold:#F8C62C;--brick:#9B3D35;--green:#1E502A;
+  --teal:#52959E;--plum:#732454;--sepia:#653215;--cardboard:#D7BF97;
+  --bg:light-dark(#F7F4E5,#0D1E2E);
+  --fg:light-dark(#0D1E2E,#F7F4E5);
+  --soft:light-dark(#4B4A43,#B8C2CC);
+  --line:light-dark(#D8CFB8,#253A50);
+  --sheet:light-dark(#FFFDF4,#13283B);
+  --folder:light-dark(#E6D6B4,#1A3147);
+  --deep:light-dark(#0D1E2E,#071119);
+  --head:"Oswald","Arial Narrow",Impact,sans-serif;
+  --mono:"Courier Prime","Courier New",Courier,monospace;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 var(--mono);overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.05;margin:0 0 .5em;letter-spacing:.005em}
+h2{font-size:clamp(30px,4.4vw,46px)}
+h3{font-size:clamp(22px,2.6vw,28px);font-weight:500}
+p{margin:0 0 1em;max-width:68ch}
+code{font-family:var(--mono);overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.band{padding-block:clamp(36px,6vw,84px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.lede{font-size:18px;color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.dark{background:var(--deep);color:var(--paper);--soft:#B8C2CC;--line:#253A50;--sheet:#13283B;--folder:#1A3147}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--brick);color:var(--paper);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding:8px max(4vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-size:20px;font-weight:600;flex:none}
+.brand img{width:42px;height:42px;object-fit:contain;background:var(--paper);border-radius:50%;padding:3px}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;white-space:nowrap}
+.nav a:hover,.nav a.on{background:rgba(0,0,0,.22)}
+.os{display:flex;flex:none;background:rgba(0,0,0,.25);border-radius:999px;padding:3px}
+.os button{border:0;background:none;color:var(--paper);min-height:38px;padding:0 14px;border-radius:999px;cursor:pointer}
+.os button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:700}
+@media(max-width:760px){.nav{display:none}.top .wrap{justify-content:space-between}}
+
+/* ---------- hero: gold brick wall + chalkboard ---------- */
+.hero{background-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='56'%3E%3Cg stroke='%23D9A50F' stroke-width='3' fill='none'%3E%3Cpath d='M0 1.5H72M0 29.5H72M1.5 0V28M37.5 28V56'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.board{position:relative;background:radial-gradient(ellipse at 40% 35%,#2A6638,#163F21 75%);border:clamp(10px,1.6vw,16px) solid var(--sepia);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 60px rgba(0,0,0,.35),0 18px 0 -6px rgba(101,50,21,.35),0 24px 40px rgba(60,40,0,.35);padding:clamp(22px,4vw,48px);color:var(--paper)}
+.board::after{content:"";position:absolute;left:8%;right:8%;bottom:-26px;height:12px;background:var(--sepia);border-radius:2px 2px 4px 4px;box-shadow:0 6px 10px rgba(0,0,0,.25)}
+.board .logo{width:min(320px,70%);filter:brightness(0) invert(.96) sepia(.15);margin-bottom:18px;opacity:.95}
+.board h1{font-size:clamp(40px,6.4vw,64px);font-weight:700;color:var(--paper);text-shadow:0 0 1px rgba(255,255,255,.4)}
+.board p{font-size:18px;color:#E7EADF}
+.chalk-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:#CFE0CF;margin:6px 0 22px}
+.chalk-meta span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:middle}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid transparent;font-weight:700;text-decoration:none;cursor:pointer;font-size:16px}
+.btn.plum{background:var(--plum);color:var(--paper);box-shadow:0 4px 0 #4A1536}
+.btn.plum:active{transform:translateY(2px);box-shadow:0 2px 0 #4A1536}
+.btn.ghost{border-color:var(--paper);color:var(--paper)}
+.btn.inkb{background:var(--ink);color:var(--paper)}
+.detective{position:relative;align-self:end;justify-self:center}
+.detective img{width:min(420px,100%);filter:drop-shadow(0 14px 0 rgba(101,50,21,.25))}
+.badge-note{position:absolute;z-index:2;top:-2%;left:-4%;background:var(--paper);color:var(--ink);padding:10px 14px;border-radius:4px;font-size:15px;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.2);max-width:220px}
+.badge-note::before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--brick);box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.detective{order:-1;justify-self:end;margin-bottom:-36px;z-index:2}.detective img{width:170px}.badge-note{display:none}}
+
+/* caution tape */
+.tape-wrap{overflow:hidden;margin-top:-12px;padding:12px 0;position:relative;z-index:3}
+.tape{background:var(--gold);color:var(--ink);font-family:var(--head);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;padding:9px 0;transform:rotate(-1.2deg);margin:0 -20px;border-block:4px solid var(--ink);letter-spacing:.06em}
+.tape span{display:inline-block;padding-left:12px}
+
+/* ---------- generic pieces ---------- */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px);align-items:start}
+.cmd{position:relative;background:var(--ink);color:var(--paper);border-radius:8px;margin:10px 0 16px;border-left:6px solid var(--gold)}
+.dark .cmd{background:#030A10}
+.cmd pre{padding:14px 64px 14px 16px;font-size:15px;line-height:1.5}
+.cmd pre::before{content:var(--prompt,"> ");color:var(--gold)}
+[data-os=mac] .cmd pre::before{content:"$ "}
+[data-os=win] .cmd pre::before{content:"PS> "}
+.copy{position:absolute;top:6px;right:6px;min-height:36px;min-width:52px;border:1px solid #2D4560;background:#152A3E;color:var(--paper);border-radius:6px;cursor:pointer;font-size:13px}
+.copy:hover{background:#1E3A55}
+[data-os=mac] .win-only,[data-os=win] .mac-only{display:none}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--ink);color:var(--paper);vertical-align:middle}
+.time{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);margin-bottom:10px}
+.time::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box;background:linear-gradient(currentColor,currentColor) 50% 25%/2px 35% no-repeat}
+.head-row{display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.head-row img{width:clamp(110px,14vw,170px)}
+
+/* case-file sheet (paper with a folder tab) */
+.file{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:clamp(18px,2.6vw,28px);margin-top:28px;box-shadow:0 2px 0 var(--line)}
+.file>.tab{position:absolute;top:-28px;left:-1px;height:28px;padding:0 16px;display:flex;align-items:center;background:var(--folder);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;font-family:var(--head);font-weight:500;font-size:15px}
+
+/* ---------- hook ---------- */
+.hook{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.guess{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-weight:700;font-size:15px}
+.field input,.field select,.field textarea{min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--fg);width:100%}
+.field textarea{min-height:84px;resize:vertical}
+.verdict{font-family:var(--head);font-size:clamp(22px,3vw,30px);line-height:1.15;min-height:2.3em;color:var(--brick)}
+:root[data-theme=dark] .verdict{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .verdict{color:var(--gold)}}
+@media(max-width:760px){.hook{grid-template-columns:1fr}}
+
+/* ---------- tools list ---------- */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin-top:22px}
+.tool{background:var(--folder);border-radius:0 10px 10px 10px;padding:16px 18px 18px;position:relative;margin-top:14px}
+.tool::before{content:"";position:absolute;top:-14px;left:0;width:42%;height:14px;background:inherit;border-radius:8px 8px 0 0}
+.tool b{font-family:var(--head);font-weight:600;font-size:21px;display:block;margin-bottom:2px}
+.tool span{font-size:15px;display:block}
+.tool i{font-style:normal;font-size:13px;font-weight:700;color:var(--soft);display:block;margin-top:8px}
+.tool.lvl1{--lv:var(--teal)}.tool.lvl2{--lv:var(--plum)}.tool.lvl3{--lv:var(--brick)}
+.tool i::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--lv);margin-right:6px}
+
+/* ---------- checklist ---------- */
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.checks li{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.checks label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-weight:700}
+.checks input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--green)}
+.checks .body{margin:8px 0 0 36px;font-weight:400}
+.checks li.done{opacity:.75}
+.checks li.done>label{text-decoration:line-through;text-decoration-thickness:2px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:8px 0}
+.way{border:2px solid var(--line);border-radius:8px;padding:12px;font-size:15px}
+.way b{display:block;font-family:var(--head);font-weight:500;font-size:18px}
+
+/* ---------- loop explorer (chalkboard band) ---------- */
+.green{background:var(--green);color:var(--paper);background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.07),transparent 60%)}
+.green .lede{color:#D3E3D4}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.steps button{min-height:46px;padding:0 18px;border-radius:999px;border:2px solid rgba(247,244,229,.5);background:transparent;color:var(--paper);cursor:pointer;font-weight:700}
+.steps button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.steps button span{opacity:.7;margin-right:6px}
+.loop{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.code{background:#08150C;border-radius:8px;padding:14px 0;font-size:14.5px;line-height:1.55;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);overflow-x:auto}
+.code div{padding:0 16px;white-space:pre;color:#8FA596;transition:background .2s,color .2s}
+.code div.hi{background:rgba(248,198,44,.16);color:var(--paper);box-shadow:inset 4px 0 0 var(--gold)}
+.code div.c{font-style:italic}
+.explain h3{color:var(--gold)}
+.explain .eg{background:rgba(0,0,0,.22);border-radius:8px;padding:12px 14px;font-size:15px}
+.loop-side img{width:150px;margin:18px 0 0 auto}
+@media(max-width:860px){.loop{grid-template-columns:1fr}}
+
+/* ---------- simulator ---------- */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.sim-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sim-bar button{min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer;font-weight:700}
+.sim-bar button.go{background:var(--brick);border-color:var(--brick);color:var(--paper)}
+.sim-bar button.pv{background:var(--plum);border-color:var(--plum);color:var(--paper)}
+.sim-bar button:disabled{opacity:.4;cursor:not-allowed}
+.finder{background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:420px}
+.finder-top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--folder);font-family:var(--head);font-weight:500}
+.finder-top svg{flex:none}
+.finder-body{padding:12px;display:grid;gap:6px;align-content:start;max-height:520px;overflow:auto}
+.f{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;font-size:14.5px;transition:background .25s,opacity .25s,transform .25s}
+.f .ext{flex:none;width:44px;text-align:center;font-size:11px;font-weight:700;border-radius:4px;padding:3px 0;background:var(--line);color:var(--fg)}
+.f .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f .to{flex:none;font-size:12.5px;font-weight:700;color:var(--paper);background:var(--plum);border-radius:999px;padding:2px 9px}
+.f.planned{background:light-dark(#F3E9F0,#2A1B2A)}
+.dir{border-radius:8px;background:var(--folder);padding:8px 10px}
+.dir summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;min-height:32px}
+.dir summary::marker{content:""}
+.dir summary em{font-style:normal;font-weight:400;color:var(--soft);margin-left:auto;font-size:14px}
+.dir .f{padding-left:26px}
+.term{background:var(--ink);color:#D6DEE6;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.5;min-height:420px;max-height:560px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .p{color:var(--gold)}
+.term .ok{background:var(--green);color:var(--paper);font-weight:700;padding:0 4px}
+.term .pl{background:var(--plum);color:var(--paper);font-weight:700;padding:0 4px}
+.term .mv{color:#7FC3CC}
+.term .hd{background:var(--gold);color:var(--ink);font-weight:700;padding:0 4px}
+@media(max-width:860px){.sim{grid-template-columns:1fr}.finder,.term{min-height:0}.term{max-height:360px}}
+
+/* ---------- python level ---------- */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 6px}
+.chain .node{background:rgba(248,198,44,.14);border:1px solid rgba(248,198,44,.45);color:var(--fg);border-radius:8px;padding:10px 14px;font-weight:700;font-size:15px}
+.chain .arr{color:var(--gold);font-weight:700}
+.tree{font-size:14.5px;line-height:1.7;background:#030A10;border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre;color:#D6DEE6}
+.tree b{color:var(--gold);font-weight:700}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--head);font-weight:500;font-size:15px;color:var(--soft)}
+.urg{display:inline-block;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
+.urg.bad{background:var(--brick);color:var(--paper)}
+.urg.warn{background:var(--gold);color:var(--ink)}
+.urg.ok{background:var(--green);color:var(--paper)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14.5px}
+.bar .tr{background:rgba(255,255,255,.08);border-radius:4px;height:18px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--brick);border-radius:4px}
+.bar.keep .tr i{background:var(--green)}
+.zipname{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;padding:4px 10px;border-radius:4px;margin:6px 0 14px;overflow-wrap:anywhere}
+
+/* ---------- rule builder ---------- */
+.rules{display:grid;gap:10px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px}
+.rule input{min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+.rule .arrow{font-weight:700;color:var(--soft)}
+.rule .ctl{display:flex;gap:4px}
+.ico{min-width:44px;min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ico:disabled{opacity:.35;cursor:not-allowed}
+.add{min-height:46px;border:2px dashed var(--line);background:none;color:var(--fg);border-radius:8px;cursor:pointer;font-weight:700}
+.results{display:grid;gap:6px;margin-top:4px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 12px;border-radius:6px;background:var(--sheet);border:1px solid var(--line);font-size:15px}
+.res .d{font-weight:700}
+.res .d.none{font-weight:400;color:var(--soft)}
+.res.focus{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.hint{border-radius:8px;padding:14px 16px;margin-top:14px;font-size:15.5px;background:light-dark(#F7E3C4,#3A2A12)}
+.hint.won{background:light-dark(#DCEBDD,#173322)}
+.hint b{font-family:var(--head);font-weight:600;font-size:19px;display:block;margin-bottom:2px}
+.gen{margin-top:14px}
+.gen .cmd pre::before{content:none}
+@media(max-width:560px){.rule{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rule .arrow{display:none}.rule .ctl{grid-column:1/-1;justify-content:flex-end}}
+
+/* ---------- quests ---------- */
+.gold{background:var(--gold);color:var(--ink);--soft:#5A4A16;--line:#D9A50F;--sheet:#FFF6D6;--fg:var(--ink)}
+.progress{display:flex;align-items:center;gap:14px;margin:6px 0 20px}
+.progress .tr{flex:1;height:16px;background:rgba(13,30,46,.15);border-radius:999px;overflow:hidden}
+.progress .tr i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.qgroups h3{font-size:22px}
+.stamp{display:none;align-items:center;gap:16px;margin-top:22px}
+.stamp.show{display:flex}
+.stamp span{font-family:var(--head);font-weight:700;font-size:clamp(26px,4vw,38px);color:var(--brick);border:5px solid var(--brick);border-radius:8px;padding:2px 16px;transform:rotate(-6deg);display:inline-block}
+.stamp img{width:110px}
+
+/* ---------- footer ---------- */
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+footer img{width:140px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer h3{color:var(--gold);font-size:22px}
+footer a{color:var(--paper)}
+@media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/byte-detective.png" alt="">UGAHacks 12</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#setup">Setup</a><a href="#loop">The loop</a><a href="#shell">Shell</a><a href="#python">Python</a><a href="#yours">Make it yours</a><a href="#quests">Side quests</a>
+    </nav>
+    <div class="os" role="group" aria-label="Your computer">
+      <button id="os-win" type="button" aria-pressed="true">Windows</button>
+      <button id="os-mac" type="button" aria-pressed="false">Mac</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="band hero">
+  <div class="wrap">
+    <div class="board">
+      <img class="logo" src="img/uh12-logo.png" alt="UGAHacks 12">
+      <h1>Case File: Automation</h1>
+      <p>Build seven automations that clean up your Downloads, tell you what's due on eLC, and get your homework ready to submit. Then build one of your own.</p>
+      <div class="chalk-meta"><span>30 minutes</span><span>Windows or Mac</span><span>No experience needed</span></div>
+      <div class="btns">
+        <a class="btn plum" href="#setup">Open the case</a>
+        <a class="btn ghost" href="https://github.com/Zayanh1/ugahacks12-automation-workshop">Get the code</a>
+      </div>
+    </div>
+    <div class="detective">
+      <div class="badge-note">Every tool previews first, never deletes, and can undo.</div>
+      <img src="img/byte-detective.png" alt="Byte the bulldog in a detective hat and trench coat">
+    </div>
+  </div>
+</section>
+<div class="tape-wrap" aria-hidden="true"><div class="tape"><span>CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION ///</span></div></div>
+
+<!-- hook -->
+<section class="band" id="hook">
+  <div class="wrap hook">
+    <div>
+      <div class="time">3 min</div>
+      <h2>First, count the evidence</h2>
+      <p class="lede">How many files are sitting in your Downloads folder right now? Guess, then run this one line in a terminal. It's your first automation.</p>
+      <div class="cmd"><pre><code data-mac="ls ~/Downloads | wc -l">(Get-ChildItem ~/Downloads).Count</code></pre></div>
+      <p class="small win-only">Open a terminal: press the Windows key, type <b>PowerShell</b>, press Enter.</p>
+      <p class="small mac-only">Open a terminal: press Command + Space, type <b>Terminal</b>, press Enter.</p>
+    </div>
+    <div class="file">
+      <div class="tab">Evidence log</div>
+      <div class="guess">
+        <div class="field"><label for="guess">My guess</label><input id="guess" type="number" inputmode="numeric" min="0" placeholder="e.g. 150"></div>
+        <div class="field"><label for="actual">What the terminal said</label><input id="actual" type="number" inputmode="numeric" min="0" placeholder="run the line, then type it here"></div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h3 style="margin-top:clamp(36px,5vw,60px)">What you'll leave with</h3>
+    <div class="tools" id="tools"></div>
+  </div>
+</section>
+
+<!-- setup -->
+<section class="band" id="setup" style="padding-top:0">
+  <div class="wrap">
+    <div class="time">4 min</div>
+    <h2>Get the toolkit on your laptop</h2>
+    <p class="lede">Tick each step off as you go. This page remembers your progress.</p>
+    <ol class="checks" id="setup-checks">
+      <li data-k="s1"><label><input type="checkbox">Get the code</label>
+        <div class="body">
+          <div class="ways">
+            <div class="way"><b>Easiest</b><a href="https://github.com/Zayanh1/ugahacks12-automation-workshop/archive/refs/heads/main.zip">Download the ZIP</a>, then unzip it (right-click → Extract All on Windows; double-click on Mac).</div>
+            <div class="way"><b>Have git?</b>Clone it with the command below.</div>
+            <div class="way"><b>No Python, or a Chromebook?</b><a href="https://codespaces.new/Zayanh1/ugahacks12-automation-workshop">Open it in Codespaces</a>. Everything runs in your browser.</div>
+          </div>
+          <div class="cmd"><pre><code>git clone https://github.com/Zayanh1/ugahacks12-automation-workshop.git</code></pre></div>
+        </div></li>
+      <li data-k="s2"><label><input type="checkbox">Open a terminal in that folder</label>
+        <div class="body">
+          <p class="win-only">Open the folder in File Explorer, click the address bar, type <b>powershell</b> and press Enter. A terminal opens right there.</p>
+          <p class="mac-only">In Terminal, type <b>cd</b> and a space, drag the folder into the window, then press Return.</p>
+        </div></li>
+      <li data-k="s3"><label><input type="checkbox">Check you have Python (3.9 or newer)</label>
+        <div class="body">
+          <div class="cmd"><pre><code data-mac="python3 --version">python --version</code></pre></div>
+          <p class="small win-only">Nothing? Run <code>winget install Python.Python.3.12</code>, then close and reopen PowerShell. You can still do the shell part without Python.</p>
+          <p class="small mac-only">If a box asks to install command line developer tools, click Install. You can still do the shell part while it downloads.</p>
+        </div></li>
+      <li data-k="s4"><label><input type="checkbox">Build the practice folder</label>
+        <div class="body">
+          <p>Fake files to try every tool on, so nothing touches your real stuff until you decide.</p>
+          <div class="cmd"><pre><code data-mac="python3 byte.py reset">python byte.py reset</code></pre></div>
+          <p class="small">No Python yet? This makes just the practice Downloads folder:</p>
+          <div class="cmd"><pre><code data-mac="bash shell/mac/reset_practice.sh">powershell -ExecutionPolicy Bypass -File shell\windows\reset_practice.ps1</code></pre></div>
+        </div></li>
+      <li data-k="s5"><label><input type="checkbox">Optional: add the colors and arrow-key menus</label>
+        <div class="body"><div class="cmd"><pre><code data-mac="python3 -m pip install -r requirements.txt">python -m pip install -r requirements.txt</code></pre></div></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- the loop -->
+<section class="band green" id="loop">
+  <div class="wrap">
+    <div class="time" style="color:#CFE0CF">2 min</div>
+    <h2>Every automation is the same five steps</h2>
+    <p class="lede">This is the real Downloads Rescue script, trimmed. Pick a step to see where it lives in the code.</p>
+    <div class="steps" id="steps" role="group" aria-label="Automation steps"></div>
+    <div class="loop">
+      <div class="code" id="loop-code" aria-label="Script excerpt"></div>
+      <div class="explain" id="loop-explain" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- level 1 -->
+<section class="band" id="shell">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <div class="time">7 min</div>
+        <h2>Level 1: shell scripts, nothing to install</h2>
+        <p class="lede">An automation is just commands you'd type yourself, saved in a file. These ones run in <span data-mac="Terminal (zsh / bash)">PowerShell</span>, which is already on your laptop.</p>
+      </div>
+      <img src="img/byte-wink.png" alt="">
+    </div>
+
+    <div class="grid2">
+      <div class="file">
+        <div class="tab">Study Mode</div>
+        <p>Opens eLC, UGAMail and your study links, then runs a focus timer. Your laptop says out loud when to take a break. The demo version uses 15-second rounds.</p>
+        <div class="cmd"><pre><code data-mac="bash shell/mac/study_mode.sh --demo">powershell -ExecutionPolicy Bypass -File shell\windows\study_mode.ps1 -Demo</code></pre></div>
+        <p class="small">Make it yours: open <code data-mac="shell/mac/study_mode.sh">shell\windows\study_mode.ps1</code> and change the links under <b>YOUR SETTINGS</b>. That's your first edit.</p>
+      </div>
+      <div class="file">
+        <div class="tab">Semester Setup</div>
+        <p>Makes a folder for every class, each with Lectures, Homework, Exams and Notes. Safe to run again: it only creates what's missing.</p>
+        <div class="cmd"><pre><code data-mac="bash shell/mac/semester_setup.sh --practice">powershell -ExecutionPolicy Bypass -File shell\windows\semester_setup.ps1 -Practice</code></pre></div>
+        <p class="small">Your own classes: <code data-mac="bash shell/mac/semester_setup.sh CSCI-1302 MATH-2250">... semester_setup.ps1 -Classes CSCI-1302,MATH-2250</code></p>
+      </div>
+    </div>
+
+    <div class="file" style="margin-top:44px">
+      <div class="tab">Downloads Rescue · try it here</div>
+      <p>Sorts loose files into folders by type. Press the buttons in order. They do exactly what the real script does to the practice folder, then run the same command yourself.</p>
+      <div class="sim-bar">
+        <button type="button" class="pv" id="sim-preview">Preview</button>
+        <button type="button" class="go" id="sim-apply"><span data-mac="--apply">-Apply</span></button>
+        <button type="button" id="sim-undo"><span data-mac="--undo">-Undo</span></button>
+        <button type="button" id="sim-reset">Start over</button>
+      </div>
+      <div class="sim">
+        <div class="finder">
+          <div class="finder-top"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="#F8C62C" stroke="#653215" stroke-width="1.5"/></svg>practice / Downloads <span class="pill" id="sim-count" style="margin-left:auto">0</span></div>
+          <div class="finder-body" id="sim-files"></div>
+        </div>
+        <div class="term" id="sim-term" aria-live="polite"></div>
+      </div>
+      <p class="small" style="margin-top:12px">Now for real, on the practice folder:</p>
+      <div class="cmd"><pre><code data-mac="bash shell/mac/downloads_rescue.sh --practice">powershell -ExecutionPolicy Bypass -File shell\windows\downloads_rescue.ps1 -Practice</code></pre></div>
+      <p class="small">Leave off <code data-mac="--practice">-Practice</code> to preview your real Downloads. It still changes nothing until you add <code data-mac="--apply">-Apply</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- level 2 -->
+<section class="band dark" id="python">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <div class="time">6 min</div>
+        <h2>Level 2: Python tools that chain together</h2>
+        <p class="lede">When the rules get smarter (calendars, zip files, matching class names), switch to a real language. Same code on Windows and Mac, and nothing extra to install.</p>
+      </div>
+      <img src="img/byte-paw.png" alt="">
+    </div>
+
+    <div class="grid2">
+      <div class="file">
+        <div class="tab">Class Sorter</div>
+        <div class="chain"><span class="node">Semester Setup makes the folders</span><span class="arr">→</span><span class="node">Class Sorter fills them</span></div>
+        <p>Finds class files by course code and keywords, and picks the subfolder from words like <i>hw</i>, <i>lecture</i> or <i>quiz</i>. Everything else stays put.</p>
+        <div class="cmd"><pre><code data-mac="python3 tools/class_sorter.py --practice --apply">python tools/class_sorter.py --practice --apply</code></pre></div>
+        <div class="tree" id="tree"></div>
+      </div>
+      <div class="file">
+        <div class="tab">Deadline Radar</div>
+        <p>Reads your eLC calendar and shows what's due in the next 7 days. Schedule it for 8am and it shows up as a notification.</p>
+        <div class="cmd"><pre><code data-mac="python3 tools/deadline_radar.py --practice">python tools/deadline_radar.py --practice</code></pre></div>
+        <div class="tbl"><table id="radar"><thead><tr><th></th><th>Due</th><th>What</th><th>Class</th></tr></thead><tbody></tbody></table></div>
+        <p class="small" style="margin-top:8px">Sample deadlines, counted from right now.</p>
+      </div>
+      <div class="file">
+        <div class="tab">Submit Ready</div>
+        <p>Renames a copy to your professor's format, and zips projects without the junk. Your <code>.env</code> with API keys stays out.</p>
+        <div class="cmd"><pre><code data-mac="python3 tools/submit_ready.py --practice">python tools/submit_ready.py --practice</code></pre></div>
+        <span class="zipname">my_project/ → Dawg_Byte_UGAHacks_Devpost.zip</span>
+        <div class="bars" id="zipbars"></div>
+      </div>
+      <div class="file">
+        <div class="tab">Backup Vault</div>
+        <p>Zips your Classes folder into OneDrive, iCloud Drive or Google Drive (whichever you have) and keeps the newest 5. One less thing to panic about in finals week.</p>
+        <div class="cmd"><pre><code data-mac="python3 tools/backup_vault.py --practice">python tools/backup_vault.py --practice</code></pre></div>
+        <p class="small">Drop <code>--practice</code> and it backs up your real <code>~/Classes</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- level 3 -->
+<section class="band" id="yours">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <div class="time">8 min</div>
+        <h2>Level 3: make it yours, and make it run without you</h2>
+        <p class="lede">Tell Byte about yourself once, schedule the tools you want, then build an automation nobody wrote for you.</p>
+      </div>
+      <img src="img/byte-wave.png" alt="">
+    </div>
+
+    <div class="grid2">
+      <div class="file">
+        <div class="tab">Setup, once</div>
+        <div class="cmd"><pre><code data-mac="python3 byte.py setup">python byte.py setup</code></pre></div>
+        <p>It asks for your name, your class codes, your study links and your eLC calendar link, and saves them to <code>my_config.json</code>.</p>
+        <p><b>Your eLC calendar link:</b> in eLC open <b>Calendar</b>, choose <b>Subscribe</b>, pick all calendars, copy the link. Treat it like a password: anyone with it can read your calendar. It only lives in that file, which never gets uploaded.</p>
+      </div>
+      <div class="file">
+        <div class="tab">Schedule it</div>
+        <div class="cmd"><pre><code data-mac="python3 byte.py schedule">python byte.py schedule</code></pre></div>
+        <p>Pick a tool and a time. Byte shows the exact <span data-mac="launchd">Task Scheduler</span> command and asks before adding anything. Start with <b>Deadline Radar, every morning at 8:00</b>.</p>
+        <p class="small">Changed your mind? <code data-mac="python3 byte.py unschedule">python byte.py unschedule</code></p>
+        <p class="small mac-only">If a scheduled tool can't see Downloads, allow it in System Settings → Privacy &amp; Security → Files and Folders.</p>
+      </div>
+    </div>
+
+    <div class="file" style="margin-top:44px" id="builder">
+      <div class="tab">Case Builder · first match wins</div>
+      <div class="grid2">
+        <div>
+          <p>The Case Builder (<code data-mac="python3 byte.py build">python byte.py build</code>) asks a few questions and writes a script you own. Its core is a list of rules, checked from top to bottom. Try it here.</p>
+          <div class="rules" id="rules"></div>
+          <button type="button" class="add" id="add-rule" style="margin-top:10px;width:100%">Add a rule</button>
+          <p class="small" style="margin-top:8px">A rule starting with a dot matches the file ending (<code>.pdf</code>). Anything else matches a word anywhere in the name (<code>resume</code>).</p>
+        </div>
+        <div>
+          <h3>Where each file goes</h3>
+          <div class="results" id="results"></div>
+          <div class="hint" id="hint" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="gen">
+        <h3>The rules, as code</h3>
+        <p class="small">This is STEP 3 of the Python script the Case Builder writes. Paste it over the <code>RULES</code> in your own script.</p>
+        <div class="cmd"><pre><code id="gen-code"></code></pre></div>
+      </div>
+    </div>
+
+    <div class="file" style="margin-top:44px">
+      <div class="tab">Ask an AI, safely</div>
+      <div class="grid2">
+        <div class="guess">
+          <p>For chores no template covers, give a chatbot this prompt. It asks for the same five steps and the same safety rules.</p>
+          <div class="field"><label for="ai-task">The chore, in one sentence</label><textarea id="ai-task" placeholder="Rename my lecture recordings to include the class and date"></textarea></div>
+          <div class="field"><label for="ai-lang">Language</label><select id="ai-lang"><option>Python</option><option>PowerShell</option><option>Bash</option></select></div>
+          <div class="field"><label for="ai-folder">The only folder it may touch</label><input id="ai-folder" value="~/Downloads"></div>
+        </div>
+        <div>
+          <div class="cmd"><pre style="white-space:pre-wrap"><code id="ai-out"></code></pre></div>
+          <p class="small"><b>Before you run what it gives you:</b> find the five steps, check it only touches your folder, search for <i>delete</i> or <i>remove</i>, and run the preview first. The AI writes it, but you check it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- quests -->
+<section class="band gold" id="quests">
+  <div class="wrap">
+    <h2>Side quests</h2>
+    <p class="lede">Finished early, or doing this at home? Pick any. Solutions are in <a href="https://github.com/Zayanh1/ugahacks12-automation-workshop/blob/main/solutions/SOLUTIONS.md">solutions/SOLUTIONS.md</a>.</p>
+    <div class="progress"><div class="tr"><i id="q-bar"></i></div><b id="q-count">0 of 10</b></div>
+    <div class="qgroups" id="quest-groups"></div>
+    <div class="stamp" id="stamp"><span>Case closed</span><img src="img/byte-face.png" alt=""></div>
+  </div>
+</section>
+</main>
+
+<footer class="band dark">
+  <div class="wrap">
+    <img src="img/byte-face.png" alt="Byte">
+    <div>
+      <h3>The rules every tool follows</h3>
+      <ul>
+        <li>Preview first. Nothing changes without <span data-mac="--apply">-Apply</span>.</li>
+        <li>Never deletes. Never overwrites.</li>
+        <li>Every move is logged, so <span data-mac="--undo">-Undo</span> puts it back.</li>
+        <li>Try it on the practice folder before your real files.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Case files</h3>
+      <ul>
+        <li><a href="https://github.com/Zayanh1/ugahacks12-automation-workshop">The code on GitHub</a></li>
+        <li><a href="https://github.com/Zayanh1/ugahacks12-automation-workshop/blob/main/CHALLENGES.md">All side quests</a></li>
+        <li><a href="https://github.com/Zayanh1/ugahacks12-automation-workshop/blob/main/AI_PROMPT.md">AI prompt card</a></li>
+        <li><a href="https://12.ugahacks.com">UGAHacks 12 · Feb 5–7, 2027</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('byte-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('byte-' + k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- Windows / Mac switch ---------- */
+let os = store.get('os', /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win');
+const swaps = [...document.querySelectorAll('[data-mac]')];
+swaps.forEach(el => { el.dataset.win = el.textContent; });
+function setOS(next){
+  os = next; store.set('os', os);
+  document.documentElement.dataset.os = os;
+  $('#os-win').setAttribute('aria-pressed', os === 'win');
+  $('#os-mac').setAttribute('aria-pressed', os === 'mac');
+  swaps.forEach(el => { el.textContent = os === 'mac' ? el.dataset.mac : el.dataset.win; });
+  renderLoop(); simRender(); simTermReset();
+}
+$('#os-win').onclick = () => setOS('win');
+$('#os-mac').onclick = () => setOS('mac');
+
+/* copy buttons */
+document.querySelectorAll('.cmd').forEach(box => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+  b.onclick = async () => {
+    const text = box.querySelector('code').textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select it'; }
+    setTimeout(() => b.textContent = 'Copy', 1400);
+  };
+  box.appendChild(b);
+});
+
+/* ---------- hook ---------- */
+function verdict(){
+  const g = $('#guess').value, a = $('#actual').value;
+  store.set('hook', {g, a});
+  if (a === '') { $('#verdict').textContent = g ? 'Locked in. Now run the line.' : ''; return; }
+  const n = +a, off = g === '' ? '' : ` You guessed ${Math.abs(n - +g) <= Math.max(5, n * .1) ? 'it almost exactly' : (+g < n ? 'low by ' + (n - +g) : 'high by ' + (+g - n))}.`;
+  const line = n < 40 ? 'Suspiciously tidy. Byte is watching you.'
+    : n < 150 ? 'A normal amount of chaos. Easy case.'
+    : n < 500 ? 'That is a real mess. Downloads Rescue was made for this.'
+    : 'Byte has seen things. Big case, big payoff.';
+  $('#verdict').textContent = `${n} files. ${line}${off}`;
+}
+const hk = store.get('hook', {g: '', a: ''});
+$('#guess').value = hk.g; $('#actual').value = hk.a;
+$('#guess').oninput = verdict; $('#actual').oninput = verdict;
+verdict();
+
+/* ---------- tools list ---------- */
+const TOOLS = [
+  ['Study Mode', 'Opens your study sites and runs a focus timer that talks.', 'Shell · daily', 'lvl1'],
+  ['Downloads Rescue', 'Sorts the Downloads mess into tidy folders.', 'Shell · weekly', 'lvl1'],
+  ['Semester Setup', 'A folder for every class, with Lectures, Homework, Exams and Notes.', 'Shell · each semester', 'lvl1'],
+  ['Class Sorter', 'Moves csci1302_hw4.pdf into the right class folder.', 'Python · weekly or live', 'lvl2'],
+  ['Deadline Radar', "What's due on eLC this week, every morning.", 'Python · daily', 'lvl2'],
+  ['Submit Ready', 'Professor-ready file names and clean project zips.', 'Python · every assignment', 'lvl2'],
+  ['Backup Vault', 'Your classes, backed up to the cloud nightly.', 'Python · nightly', 'lvl2'],
+  ['Case Builder', 'Answer questions, get your own automation script.', 'Build your own', 'lvl3'],
+];
+$('#tools').innerHTML = TOOLS.map(([n, d, w, l]) => `<div class="tool ${l}"><b>${n}</b><span>${d}</span><i>${w}</i></div>`).join('');
+
+/* ---------- checklists (setup) ---------- */
+function wireChecks(root, key){
+  const saved = store.get(key, {});
+  root.querySelectorAll('li[data-k]').forEach(li => {
+    const box = li.querySelector('input[type=checkbox]');
+    box.id = key + '-' + li.dataset.k;
+    box.checked = !!saved[li.dataset.k];
+    li.classList.toggle('done', box.checked);
+    box.onchange = () => { saved[li.dataset.k] = box.checked; store.set(key, saved); li.classList.toggle('done', box.checked); if (key === 'quests') questProgress(); };
+  });
+}
+wireChecks($('#setup-checks'), 'setup');
+
+/* ---------- loop explorer ---------- */
+const STEPS = [
+  ['Trigger', 'When does it run?', 'You running the script is the trigger. Later, <b>byte.py schedule</b> changes the trigger to "every Sunday at 6pm", and the rest of the script stays the same.', 'Other triggers: a time of day, a new file appearing, logging in.'],
+  ['Inspect', "What's there now?", "Look before you touch anything. It lists every loose file and skips hidden files and downloads that haven't finished.", 'Inspect never changes anything, so it is always safe to run.'],
+  ['Decide', 'What should happen?', 'Your rules, written down: a table from file type to folder. This is the part you will edit most.', 'Add a line like ".heic" → "iPhone Photos" and the script gets smarter.'],
+  ['Act', 'Do it, carefully', 'The only step that changes anything, and only when you add the apply flag. Every move is also written to an undo log.', 'Without the flag it just prints [PLAN] lines.'],
+  ['Verify', 'Did it work?', 'It counts what moved and how many loose files are left, so you can see that it worked.', 'Good automations always tell you what they did.'],
+];
+const LOOP = {
+  win: [
+    [1, '# STEP 1: TRIGGER - you ran it (or the Sunday schedule did)'],
+    [1, 'param([switch]$Apply, [switch]$Undo, [switch]$Practice)'],
+    [0, ''],
+    [2, "# STEP 2: INSPECT - what's lying around?"],
+    [2, '$files = Get-ChildItem -LiteralPath $Downloads -File |'],
+    [2, '    Where-Object { -not $_.Name.StartsWith(".") }'],
+    [0, ''],
+    [3, '# STEP 3: DECIDE - which folder does each file belong in?'],
+    [3, '$Rules = [ordered]@{'],
+    [3, '    "Documents" = @(".pdf", ".docx", ".txt")'],
+    [3, '    "Images"    = @(".png", ".jpg", ".heic")'],
+    [3, '}'],
+    [3, 'function Get-Folder($file) {'],
+    [3, '    foreach ($folder in $Rules.Keys) {'],
+    [3, '        if ($Rules[$folder] -contains $file.Extension.ToLower()) { return $folder }'],
+    [3, '    }'],
+    [3, '    return "Other"'],
+    [3, '}'],
+    [0, ''],
+    [4, '# STEP 4: ACT - move it (or just show the plan)'],
+    [4, 'if (-not $Apply) { Write-Host "[PLAN] $($file.Name) -> $folder"; continue }'],
+    [4, 'Move-Item -LiteralPath $file.FullName -Destination $dest'],
+    [4, 'Add-Content -LiteralPath $UndoLog -Value "MOVE`t$($file.FullName)`t$dest"'],
+    [0, ''],
+    [5, '# STEP 5: VERIFY - report what happened'],
+    [5, 'Write-Host "Sorted $($files.Count) files. Loose files left: $left"'],
+  ],
+  mac: [
+    [1, '# STEP 1: TRIGGER - you ran it (or the Sunday schedule did)'],
+    [1, 'case "$1" in --apply) APPLY=1 ;; --undo) UNDO=1 ;; esac'],
+    [0, ''],
+    [2, "# STEP 2: INSPECT - every loose file"],
+    [2, 'for path in "$DOWNLOADS"/*; do'],
+    [2, '  [ -f "$path" ] || continue'],
+    [2, '  name="$(basename "$path")"'],
+    [0, ''],
+    [3, '# STEP 3: DECIDE - which folder does it belong in?'],
+    [3, 'folder_for() {'],
+    [3, '  case "$ext" in'],
+    [3, '    pdf|docx|txt)    echo "Documents" ;;'],
+    [3, '    png|jpg|heic)    echo "Images" ;;'],
+    [3, '    *)               echo "Other" ;;'],
+    [3, '  esac'],
+    [3, '}'],
+    [0, ''],
+    [4, '# STEP 4: ACT - move it (or just show the plan)'],
+    [4, '  if [ "$APPLY" -eq 0 ]; then echo "[PLAN] $name -> $folder/"; continue; fi'],
+    [4, '  mv "$path" "$dest" && printf "MOVE\\t%s\\t%s\\n" "$path" "$dest" >> "$UNDO_LOG"'],
+    [4, 'done'],
+    [0, ''],
+    [5, '# STEP 5: VERIFY - report what happened'],
+    [5, 'echo "Sorted $total files. Loose files left: $left"'],
+  ],
+};
+let step = 3;
+$('#steps').innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i + 1}"><span>${i + 1}</span>${s[0]}</button>`).join('');
+$('#steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { step = +b.dataset.i; renderLoop(); } });
+function renderLoop(){
+  $('#steps').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === step));
+  $('#loop-code').innerHTML = LOOP[os].map(([s, line]) => `<div class="${s === step ? 'hi' : ''}${line.trim().startsWith('#') ? ' c' : ''}">${esc(line) || ' '}</div>`).join('');
+  const [name, q, body, eg] = STEPS[step - 1];
+  const flag = os === 'mac' ? '--apply' : '-Apply';
+  $('#loop-explain').innerHTML = `<h3>${step}. ${name}: ${q}</h3><p>${body.replace('the apply flag', '<code>' + flag + '</code>')}</p><div class="eg">${esc(eg)}</div><div class="loop-side"><img src="img/byte-back.png" alt=""></div>`;
+}
+
+/* ---------- Downloads Rescue simulator ---------- */
+const FILES = ['syllabus (2).pdf', 'CSCI1302_HW4.pdf', '1302 Lecture 7.pptx', 'Screenshot 2027-01-14 at 10.22.31 PM.png',
+  'IMG_4821.HEIC', 'meme.jpg', 'resume_final_FINAL.pdf', 'ZoomInstaller.exe', 'GoogleChrome.dmg', 'budget.xlsx',
+  'data.csv', 'hackathon-starter-main.zip', 'lofi_study_mix.mp3', 'main.py', 'Lab3.java', 'notes.txt', 'Untitled document.docx'];
+const RULES = [
+  ['Documents', 'pdf doc docx txt rtf odt md pages'], ['Slides', 'ppt pptx key odp'], ['Spreadsheets', 'xls xlsx csv numbers ods'],
+  ['Images', 'png jpg jpeg gif heic webp svg bmp'], ['Code', 'py java c cpp js ts html css ipynb json sh ps1'],
+  ['Archives', 'zip rar 7z tar gz'], ['Installers', 'exe msi dmg pkg'], ['Audio+Video', 'mp3 m4a wav mp4 mov'],
+];
+const extOf = n => n.includes('.') ? n.split('.').pop().toLowerCase() : '';
+function folderFor(n){
+  if (/^(Screenshot|Screen Shot)/.test(n)) return 'Screenshots';
+  const e = extOf(n);
+  const hit = RULES.find(([, exts]) => exts.split(' ').includes(e));
+  return hit ? hit[0] : 'Other';
+}
+let sim = 'start';
+let term = [];
+const sep = () => os === 'mac' ? '/' : '\\';
+const short = f => esc(f.length > 24 ? f.slice(0, 23) + '…' : f).padEnd(25);
+const simCmd = flag => os === 'mac'
+  ? `bash shell/mac/downloads_rescue.sh --practice${flag ? ' --' + flag : ''}`
+  : `powershell -ExecutionPolicy Bypass -File shell\\windows\\downloads_rescue.ps1 -Practice${flag ? ' -' + flag[0].toUpperCase() + flag.slice(1) : ''}`;
+const promptLine = c => `<span class="p">${os === 'mac' ? '$' : 'PS>'}</span> ${esc(c)}`;
+function header(){ return `\n<span class="hd"> CASE 02 // UGAHACKS 12 </span>  Downloads Rescue\n`; }
+function simTermReset(){ term = [`<span class="p">${os === 'mac' ? '$' : 'PS>'}</span> <span style="opacity:.6">waiting for you to press Preview...</span>`]; simTerm(); }
+function simTerm(){ const t = $('#sim-term'); t.innerHTML = term.join('\n'); t.scrollTop = t.scrollHeight; }
+function counts(){ const c = {}; FILES.forEach(f => { const d = folderFor(f); c[d] = (c[d] || 0) + 1; }); return c; }
+function summary(){ return Object.entries(counts()).map(([d, n]) => `  ${d.padEnd(14)} ${String(n).padStart(3)} files`).join('\n'); }
+function simRender(){
+  const box = $('#sim-files');
+  if (sim === 'applied') {
+    const groups = {};
+    FILES.forEach(f => (groups[folderFor(f)] ||= []).push(f));
+    box.innerHTML = Object.entries(groups).map(([d, fs]) => `<details class="dir" open><summary><svg width="18" height="15" viewBox="0 0 22 18" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="#F8C62C" stroke="#653215" stroke-width="1.5"/></svg>${esc(d)}<em>${fs.length} file${fs.length > 1 ? 's' : ''}</em></summary>${fs.map(f => fileRow(f, false)).join('')}</details>`).join('');
+    $('#sim-count').textContent = '0 loose';
+  } else {
+    box.innerHTML = FILES.map(f => fileRow(f, sim === 'preview')).join('');
+    $('#sim-count').textContent = FILES.length + ' loose';
+  }
+  $('#sim-apply').disabled = sim === 'applied';
+  $('#sim-preview').disabled = sim === 'applied';
+}
+function fileRow(f, planned){
+  return `<div class="f${planned ? ' planned' : ''}"><span class="ext">${esc(extOf(f).toUpperCase() || '-')}</span><span class="nm" title="${esc(f)}">${esc(f)}</span>${planned ? `<span class="to">${esc(folderFor(f))}</span>` : ''}</div>`;
+}
+$('#sim-preview').onclick = () => {
+  sim = 'preview';
+  term = [promptLine(simCmd('')), header(), `Found ${FILES.length} loose files.\n`,
+    ...FILES.map(f => `  [PLAN] ${short(f)} → ${esc(folderFor(f))}${sep()}`),
+    '', summary(), '', `<span class="pl"> PREVIEW ONLY </span>  Nothing changed. Run again with ${os === 'mac' ? '--apply' : '-Apply'} to do it for real.`];
+  simRender(); simTerm();
+};
+$('#sim-apply').onclick = () => {
+  sim = 'applied';
+  term = [promptLine(simCmd('apply')), header(),
+    ...FILES.map(f => `<span class="mv">  [MOVED] ${short(f)} → ${esc(folderFor(f))}${sep()}</span>`),
+    '', summary(), '', `<span class="ok"> CASE CLOSED </span>  Sorted ${FILES.length} files. Loose files left: 0. Changed your mind? Run again with ${os === 'mac' ? '--undo' : '-Undo'}`];
+  simRender(); simTerm();
+};
+$('#sim-undo').onclick = () => {
+  const had = sim === 'applied';
+  sim = 'start';
+  term = [promptLine(simCmd('undo')), header(), had ? `<span class="ok"> UNDONE </span>  Put ${FILES.length} files back where they were.` : 'Nothing to undo.'];
+  simRender(); simTerm();
+};
+$('#sim-reset').onclick = () => { sim = 'start'; simRender(); simTermReset(); };
+
+/* ---------- Class Sorter tree ---------- */
+const sem = (() => { const d = new Date(), m = d.getMonth() + 1; return (m <= 5 ? 'Spring' : m <= 7 ? 'Summer' : 'Fall') + '-' + d.getFullYear(); })();
+const TREE = [
+  ['CSCI-1302', [['Homework', ['CSCI1302_HW4.pdf', 'csci1302_hw3_solutions.pdf', 'CSCI 1302 Lab3 writeup.docx', 'Lab3.java']], ['Lectures', ['1302 Lecture 7.pptx']], ['', ['Node.java']]]],
+  ['MATH-2250', [['Homework', ['math 2250 homework 5.pdf']], ['Exams', ['MATH2250_Quiz2_review.pdf']], ['Lectures', ['Calc Lecture 12 notes.pdf']]]],
+  ['ENGL-1102', [['Homework', ['ENGL1102_essay_draft.docx']], ['Exams', ['ENGL 1102 Midterm study guide.docx']]]],
+];
+$('#tree').innerHTML = `<b>Classes/${sem}/</b>\n` + TREE.map(([c, subs]) =>
+  `  <b>${c}/</b>\n` + subs.map(([s, fs]) => (s ? `    <b>${s}/</b>\n` : '') + fs.map(f => (s ? '      ' : '    ') + esc(f)).join('\n')).join('\n')).join('\n');
+
+/* ---------- Deadline Radar sample ---------- */
+const now = Date.now();
+const DUE = [[5, 'HW4 - Due', 'CSCI 1302'], [29, 'Quiz 3 - Due', 'MATH 2250'], [52, 'Essay 2 Draft - Due', 'ENGL 1102'], [98, 'Lab 5 - Due', 'CSCI 1302'], [146, 'Midterm Exam', 'MATH 2250']];
+const left = h => h < 24 ? `in ${h}h` : `in ${Math.floor(h / 24)}d ${h % 24}h`;
+const fmt = new Intl.DateTimeFormat(undefined, {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+$('#radar tbody').innerHTML = DUE.map(([h, t, c]) => {
+  const u = h < 24 ? ['bad', 'Due soon'] : h < 72 ? ['warn', 'This week'] : ['ok', 'On radar'];
+  return `<tr><td><span class="urg ${u[0]}">${u[1]}</span></td><td>${esc(fmt.format(new Date(now + h * 36e5)))}<br><span class="small">${left(h)}</span></td><td>${esc(t)}</td><td>${esc(c)}</td></tr>`;
+}).join('');
+
+/* ---------- Submit Ready bars ---------- */
+const LEFT_OUT = [['node_modules/', 40], ['.git/', 2], ['.env (API keys)', 1], ['.DS_Store', 1], ['__pycache__/', 1]];
+const bar = (label, n, cls) => `<div class="bar ${cls}"><span>${esc(label)}</span><span class="tr"><i style="width:${Math.max(4, n / 40 * 100)}%"></i></span><span>${n}</span></div>`;
+$('#zipbars').innerHTML = bar('Kept', 4, 'keep') + '<p class="small" style="margin:6px 0 0">Left out, in files:</p>' + LEFT_OUT.map(([l, n]) => bar(l, n, '')).join('');
+
+/* ---------- Case Builder rules ---------- */
+const SAMPLES = ['resume_final_FINAL.pdf', 'Resume v3.docx', 'syllabus.pdf', 'CSCI1302_HW4.pdf', 'meme.jpg', 'budget.xlsx', 'notes.txt'];
+let rules = store.get('rules', [{p: '.pdf', f: 'PDFs'}, {p: 'resume', f: 'Career'}]);
+const cleanP = s => s.toLowerCase().replace(/[^a-z0-9 ._-]/g, '');
+function pick(name){
+  const n = name.toLowerCase();
+  for (const r of rules) {
+    const p = cleanP(r.p).trim();
+    if (!p) continue;
+    if (p.startsWith('.') ? n.endsWith(p) : n.includes(p)) return r.f.trim() || 'Sorted';
+  }
+  return null;
+}
+const ICON = {
+  up: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3l5 6H3z" fill="currentColor"/></svg>',
+  down: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13L3 7h10z" fill="currentColor"/></svg>',
+  del: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2"/></svg>',
+};
+function renderRules(){
+  $('#rules').innerHTML = rules.map((r, i) => `<div class="rule">
+    <input id="rule-p-${i}" aria-label="Rule ${i + 1}: match" value="${esc(r.p)}" data-i="${i}" data-k="p" placeholder=".pdf or a word">
+    <span class="arrow">→</span>
+    <input id="rule-f-${i}" aria-label="Rule ${i + 1}: folder" value="${esc(r.f)}" data-i="${i}" data-k="f" placeholder="Folder">
+    <span class="ctl"><button type="button" class="ico" data-a="up" data-i="${i}" aria-label="Move rule ${i + 1} up" ${i ? '' : 'disabled'}>${ICON.up}</button><button type="button" class="ico" data-a="down" data-i="${i}" aria-label="Move rule ${i + 1} down" ${i < rules.length - 1 ? '' : 'disabled'}>${ICON.down}</button><button type="button" class="ico" data-a="del" data-i="${i}" aria-label="Remove rule ${i + 1}" ${rules.length > 1 ? '' : 'disabled'}>${ICON.del}</button></span>
+  </div>`).join('');
+  renderResults();
+}
+function renderResults(){
+  store.set('rules', rules);
+  $('#results').innerHTML = SAMPLES.map(s => { const d = pick(s); return `<div class="res${s === SAMPLES[0] ? ' focus' : ''}"><span>${esc(s)}</span><span class="d${d ? '' : ' none'}">${d ? '→ ' + esc(d) + '/' : 'stays put'}</span></div>`; }).join('');
+  const first = pick(SAMPLES[0]);
+  const hasResume = rules.some(r => cleanP(r.p).trim() === 'resume');
+  $('#hint').className = 'hint' + (first && /career/i.test(first) ? ' won' : '');
+  $('#hint').innerHTML = first && /career/i.test(first)
+    ? '<b>Cracked it.</b>The resume rule now comes first, so it wins. Rules are checked top to bottom, and the first match decides. That one idea is the whole DECIDE step.'
+    : hasResume
+      ? `<b>Why did resume_final_FINAL.pdf go to ${esc(first || 'nowhere')}?</b>It matches two rules, and the one higher up wins. Use the arrows to move the resume rule above .pdf.`
+      : '<b>Your rules, your folders.</b>Add a rule with a word like resume or syllabus and watch where things land.';
+  const lines = rules.filter(r => cleanP(r.p).trim()).map(r => `    ${JSON.stringify(cleanP(r.p).trim())}: ${JSON.stringify(r.f.trim() || 'Sorted')},`);
+  $('#gen-code').textContent = `RULES = {\n${lines.join('\n')}\n}`;
+}
+$('#rules').addEventListener('input', e => { const t = e.target; if (t.dataset.k) { rules[+t.dataset.i][t.dataset.k] = t.value; renderResults(); } });
+$('#rules').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, a = b.dataset.a;
+  if (a === 'up' && i > 0) [rules[i - 1], rules[i]] = [rules[i], rules[i - 1]];
+  if (a === 'down' && i < rules.length - 1) [rules[i + 1], rules[i]] = [rules[i], rules[i + 1]];
+  if (a === 'del' && rules.length > 1) rules.splice(i, 1);
+  renderRules();
+  const again = document.querySelector(`#rules [data-a="${a}"][data-i="${a === 'up' ? Math.max(0, i - 1) : a === 'down' ? Math.min(rules.length - 1, i + 1) : 0}"]`);
+  if (again && !again.disabled) again.focus();
+});
+$('#add-rule').onclick = () => { rules.push({p: '', f: ''}); renderRules(); $(`#rule-p-${rules.length - 1}`).focus(); };
+
+/* ---------- AI prompt ---------- */
+function aiPrompt(){
+  const task = $('#ai-task').value.trim() || $('#ai-task').placeholder;
+  const lang = $('#ai-lang').value, folder = $('#ai-folder').value.trim() || '~/Downloads';
+  store.set('ai', {task: $('#ai-task').value, lang, folder});
+  $('#ai-out').textContent = `Write a ${lang} script that automates this: ${task}
+
+Requirements:
+- Organize it in 5 clearly labeled sections: STEP 1 TRIGGER, STEP 2 INSPECT, STEP 3 DECIDE, STEP 4 ACT, STEP 5 VERIFY.
+- By default it only PREVIEWS (prints what it would do). It only changes files when run with --apply.
+- It must never delete files, and never overwrite a file (add " (1)" instead).
+- It may only touch files inside: ${folder}
+- Log every change to an undo file and support --undo.
+- Put the settings I might change (folders, rules) at the top.
+- Explain each line with a short comment for a beginner.`;
+}
+const ai = store.get('ai', null);
+if (ai) { $('#ai-task').value = ai.task; $('#ai-lang').value = ai.lang; $('#ai-folder').value = ai.folder; }
+['#ai-task', '#ai-lang', '#ai-folder'].forEach(s => $(s).addEventListener('input', aiPrompt));
+aiPrompt();
+
+/* ---------- side quests ---------- */
+const QUESTS = [
+  ['Quick, 2 minutes', [
+    ['q1', 'Your links', 'Change the links at the top of Study Mode to the sites you open every day.'],
+    ['q2', 'A new rule', 'Make .heic iPhone photos go to their own folder in Downloads Rescue.'],
+    ['q3', 'A new class', 'Add a class with a keyword your professor always uses (python byte.py setup).'],
+  ]],
+  ['Medium, 5 minutes', [
+    ['q4', 'Resumes', 'Send anything with resume or cv in the name to a Career folder. It has to be checked before the extension rules.'],
+    ['q5', 'Not on eLC', 'Make a deadlines.csv for internship and club deadlines and point my_config.json at it.'],
+    ['q6', 'Schedule it', 'Deadline Radar every morning at 8:00, then find it in Task Scheduler or launchd.'],
+  ]],
+  ['Detective level', [
+    ['q7', 'Live stakeout', 'Run Class Sorter with --watch --apply --practice, then drop csci1302_hw9.pdf into practice/Downloads.'],
+    ['q8', 'Your own automation', 'Build one with python byte.py build, then change STEP 3 by hand.'],
+    ['q9', 'To-do list', "Make Deadline Radar also write the week's deadlines to todo.md as a checklist."],
+    ['q10', 'Use it this weekend', 'Run Submit Ready on your hackathon project before you upload to Devpost.'],
+  ]],
+];
+$('#quest-groups').innerHTML = QUESTS.map(([g, qs]) => `<div><h3>${g}</h3><ul class="checks">${qs.map(([k, t, d]) =>
+  `<li data-k="${k}"><label><input type="checkbox">${t}</label><div class="body">${esc(d)}</div></li>`).join('')}</ul></div>`).join('');
+function questProgress(){
+  const done = Object.values(store.get('quests', {})).filter(Boolean).length;
+  $('#q-count').textContent = `${done} of 10`;
+  $('#q-bar').style.width = done * 10 + '%';
+  $('#stamp').classList.toggle('show', done === 10);
+}
+wireChecks($('#quest-groups'), 'quests');
+questProgress();
+
+/* ---------- nav highlight ---------- */
+const links = [...document.querySelectorAll('.nav a')];
+const spy = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+}), {rootMargin: '-40% 0px -55% 0px'});
+links.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+
+renderRules();
+setOS(os);
+}
+</script>
+</body>
+</html>
