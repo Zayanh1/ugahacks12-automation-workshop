@@ -1,0 +1,4 @@
+# Optional: makes byte.py colorful with arrow-key menus.
+# Every tool still works without these.
+rich>=13
+questionary>=2

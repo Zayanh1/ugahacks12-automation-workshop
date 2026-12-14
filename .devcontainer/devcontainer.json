@@ -1,0 +1,11 @@
+{
+  "name": "Byte's Student Toolkit",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/powershell:1": {}
+  },
+  "postCreateCommand": "pip install -r requirements.txt && python byte.py reset",
+  "customizations": {
+    "vscode": { "extensions": ["ms-python.python", "ms-vscode.powershell"] }
+  }
+}

@@ -1,0 +1,11 @@
+# your private settings (can contain your eLC calendar link!)
+my_config.json
+
+# generated while you use the toolkit
+practice/
+.byte/
+my_automations/*.undo.*
+__pycache__/
+*.pyc
+.venv/
+venv/

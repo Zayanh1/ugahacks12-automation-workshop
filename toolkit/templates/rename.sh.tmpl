@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# <<TITLE>>
+# Built with Byte's Case Builder (UGAHacks 12) on <<DATE>>.
+#
+# What it does: <<SUMMARY>>
+#
+#   bash <<FILENAME>>            preview (changes nothing)
+#   bash <<FILENAME>> --apply    do it for real
+#   bash <<FILENAME>> --undo     put the old names back
+#
+# Every automation is the same 5-step loop. Find each step below and change it!
+
+APPLY=0; UNDO=0
+case "$1" in --apply) APPLY=1 ;; --undo) UNDO=1 ;; esac
+
+# ------------------------------------------------------------------
+# STEP 1: TRIGGER - when does this run?
+# <<TRIGGER_NOTE>>
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 2: INSPECT - which files?
+FOLDER=<<FOLDER>>
+ONLY_THESE_ENDINGS="<<ENDINGS>>"   # e.g. ".jpg .png"; empty = every file
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 3: DECIDE - what should the new name be?
+<<SETTINGS>>
+
+new_name() {   # prints the new name; prints nothing to leave the file alone
+  path="$1"; name="$(basename "$path")"
+<<NEW_NAME_BODY>>
+}
+# ------------------------------------------------------------------
+
+# STEP 5: VERIFY - how much should it tell you?
+SHOW_EACH_FILE=<<SHOW_EACH>>
+
+UNDO_LOG="${0%.*}.undo.tsv"
+TAB="$(printf '\t')"
+
+if [ "$UNDO" -eq 1 ]; then
+  [ -f "$UNDO_LOG" ] || { echo "Nothing to undo."; exit 0; }
+  n=0
+  while IFS="$TAB" read -r from to; do
+    lower_from="$(printf '%s' "$from" | tr '[:upper:]' '[:lower:]')"
+    lower_to="$(printf '%s' "$to" | tr '[:upper:]' '[:lower:]')"
+    if [ -e "$to" ] && { [ ! -e "$from" ] || [ "$lower_from" = "$lower_to" ]; }; then
+      mv "$to" "$to.byte-tmp" && mv "$to.byte-tmp" "$from" && n=$((n + 1))
+    fi
+  done <<EOF
+$(awk '{ line[NR] = $0 } END { for (i = NR; i > 0; i--) print line[i] }' "$UNDO_LOG")
+EOF
+  rm -f "$UNDO_LOG"
+  echo "Put back $n old names."
+  exit 0
+fi
+
+wanted() {   # does this file's ending match ONLY_THESE_ENDINGS?
+  [ -z "$ONLY_THESE_ENDINGS" ] && return 0
+  lower="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  for ending in $ONLY_THESE_ENDINGS; do
+    case "$lower" in *"$ending") return 0 ;; esac
+  done
+  return 1
+}
+
+[ -d "$FOLDER" ] || { echo "Can't find $FOLDER. Change FOLDER in STEP 2."; exit 1; }
+count=0
+
+# STEP 2: INSPECT
+for path in "$FOLDER"/*; do
+  [ -f "$path" ] || continue
+  name="$(basename "$path")"
+  wanted "$name" || continue
+
+  # STEP 3: DECIDE
+  target="$(new_name "$path")"
+  [ -n "$target" ] && [ "$target" != "$name" ] || continue
+  count=$((count + 1))
+  if [ "$SHOW_EACH_FILE" -eq 1 ]; then
+    if [ "$APPLY" -eq 1 ]; then echo "  [RENAMED] $name  ->  $target"; else echo "  [PLAN] $name  ->  $target"; fi
+  fi
+
+  # STEP 4: ACT (only with --apply)
+  if [ "$APPLY" -eq 1 ]; then
+    dest="$FOLDER/$target"
+    case "$target" in *.*) base="${target%.*}"; ext=".${target##*.}" ;; *) base="$target"; ext="" ;; esac
+    n=1
+    # never overwrite (but a capitals-only change is the same file, so that's fine)
+    same_file=0
+    [ "$(printf '%s' "$target" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')" ] && same_file=1
+    while [ -e "$dest" ] && [ "$same_file" -eq 0 ]; do dest="$FOLDER/$base ($n)$ext"; n=$((n + 1)); done
+    mv "$path" "$path.byte-tmp" && mv "$path.byte-tmp" "$dest" && printf '%s\t%s\n' "$path" "$dest" >> "$UNDO_LOG"
+  fi
+done
+
+# STEP 5: VERIFY
+if [ "$APPLY" -eq 1 ]; then echo "CASE CLOSED: renamed $count file(s). Changed your mind? --undo"
+else echo "PREVIEW ONLY: $count file(s) would be renamed. Run again with --apply to do it."; fi

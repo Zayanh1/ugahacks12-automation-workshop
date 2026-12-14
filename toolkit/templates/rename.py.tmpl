@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""
+<<TITLE>>
+Built with Byte's Case Builder (UGAHacks 12) on <<DATE>>.
+
+What it does: <<SUMMARY>>
+
+    python <<FILENAME>>              preview (changes nothing)
+    python <<FILENAME>> --apply      do it for real
+    python <<FILENAME>> --undo       put the old names back
+
+Every automation is the same 5-step loop. Find each step below and change it!
+"""
+import json
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+APPLY = "--apply" in sys.argv
+UNDO = "--undo" in sys.argv
+
+# ------------------------------------------------------------------
+# STEP 1: TRIGGER - when does this run?
+# <<TRIGGER_NOTE>>
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 2: INSPECT - which files?
+FOLDER = Path(<<FOLDER>>).expanduser()
+ONLY_THESE_ENDINGS = <<ENDINGS>>   # e.g. [".jpg", ".png"]; empty list = every file
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 3: DECIDE - what should the new name be?
+<<SETTINGS>>
+
+def new_name(file):
+    """Return the new name, or None to leave this file alone."""
+<<NEW_NAME_BODY>>
+# ------------------------------------------------------------------
+
+# STEP 5: VERIFY - how much should it tell you?
+SHOW_EACH_FILE = <<SHOW_EACH>>
+
+UNDO_LOG = Path(__file__).with_suffix(".undo.json")
+
+
+def free_name(path):
+    """Never overwrite: report.pdf -> report (1).pdf if needed."""
+    candidate, n = path, 1
+    while candidate.exists():
+        candidate = path.with_name(f"{path.stem} ({n}){path.suffix}")
+        n += 1
+    return candidate
+
+
+def main():
+    if UNDO:
+        if not UNDO_LOG.exists():
+            print("Nothing to undo.")
+            return
+        renames = json.loads(UNDO_LOG.read_text())
+        for old, new in reversed(renames):
+            if Path(new).exists() and (not Path(old).exists() or old.lower() == new.lower()):
+                Path(new).rename(old)
+        UNDO_LOG.unlink()
+        print(f"Put back {len(renames)} old names.")
+        return
+    if not FOLDER.is_dir():
+        sys.exit(f"Can't find {FOLDER}. Change FOLDER in STEP 2.")
+
+    # STEP 2: INSPECT
+    endings = [e.lower() for e in ONLY_THESE_ENDINGS]
+    files = [f for f in sorted(FOLDER.iterdir())
+             if f.is_file() and not f.name.startswith(".")
+             and (not endings or f.suffix.lower() in endings)]
+
+    log, count = [], 0
+    for file in files:
+        # STEP 3: DECIDE
+        target = new_name(file)
+        if not target or target == file.name:
+            continue
+        count += 1
+        if SHOW_EACH_FILE:
+            print(f"  [{'RENAMED' if APPLY else 'PLAN'}] {file.name}  ->  {target}")
+        # STEP 4: ACT (only with --apply)
+        if APPLY:
+            if target.lower() == file.name.lower():
+                dest = file.with_name(target)  # only the capitals change: same file, safe
+            else:
+                dest = free_name(file.with_name(target))
+            file.rename(dest)
+            log.append([str(file), str(dest)])
+
+    # STEP 5: VERIFY
+    if APPLY and log:
+        UNDO_LOG.write_text(json.dumps(log, indent=2))
+    if APPLY:
+        print(f"CASE CLOSED: renamed {count} file(s). Changed your mind? --undo")
+    else:
+        print(f"PREVIEW ONLY: {count} file(s) would be renamed. Run again with --apply to do it.")
+
+
+if __name__ == "__main__":
+    main()

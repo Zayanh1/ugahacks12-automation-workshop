@@ -1,0 +1,36 @@
+{
+  "first_name": "Byte",
+  "last_name": "Dawg",
+  "semester": "Spring-2027",
+  "classes_root": "~/Classes",
+  "downloads": "~/Downloads",
+  "classes": {
+    "CSCI-1302": [
+      "csci1302",
+      "1302",
+      "java",
+      "lab"
+    ],
+    "MATH-2250": [
+      "math2250",
+      "2250",
+      "calc",
+      "calculus"
+    ],
+    "ENGL-1102": [
+      "engl1102",
+      "1102",
+      "essay"
+    ]
+  },
+  "study_links": [
+    "https://uga.view.usg.edu",
+    "https://outlook.office.com/mail/",
+    "https://ugahacks.com"
+  ],
+  "calendar_feeds": [],
+  "deadlines_csv": "",
+  "submit_pattern": "{last}_{first}_{course}_{assignment}",
+  "backup_to": "",
+  "keep_backups": 5
+}

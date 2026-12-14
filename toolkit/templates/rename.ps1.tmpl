@@ -1,0 +1,88 @@
+<#
+  <<TITLE>>
+  Built with Byte's Case Builder (UGAHacks 12) on <<DATE>>.
+
+  What it does: <<SUMMARY>>
+
+    powershell -ExecutionPolicy Bypass -File <<FILENAME>>           preview (changes nothing)
+    powershell -ExecutionPolicy Bypass -File <<FILENAME>> -Apply    do it for real
+    powershell -ExecutionPolicy Bypass -File <<FILENAME>> -Undo     put the old names back
+
+  Every automation is the same 5-step loop. Find each step below and change it!
+#>
+param([switch]$Apply, [switch]$Undo)
+
+# ------------------------------------------------------------------
+# STEP 1: TRIGGER - when does this run?
+# <<TRIGGER_NOTE>>
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 2: INSPECT - which files?
+$Folder = <<FOLDER>>
+$OnlyTheseEndings = @(<<ENDINGS>>)   # e.g. @(".jpg", ".png"); empty = every file
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 3: DECIDE - what should the new name be?
+<<SETTINGS>>
+
+function Get-NewName($f) {
+    # Return the new name, or $null to leave this file alone.
+<<NEW_NAME_BODY>>
+}
+# ------------------------------------------------------------------
+
+# STEP 5: VERIFY - how much should it tell you?
+$ShowEachFile = <<SHOW_EACH>>
+
+$UndoLog = [IO.Path]::ChangeExtension($PSCommandPath, ".undo.tsv")
+
+if ($Undo) {
+    if (-not (Test-Path -LiteralPath $UndoLog)) { Write-Host "Nothing to undo."; exit 0 }
+    $lines = @(Get-Content -LiteralPath $UndoLog)
+    [array]::Reverse($lines)
+    foreach ($line in $lines) {
+        $from, $to = $line -split "`t"
+        if ((Test-Path -LiteralPath $to) -and (-not (Test-Path -LiteralPath $from) -or $from -eq $to)) {
+            Move-Item -LiteralPath $to -Destination "$to.byte-tmp"   # two steps, so capital-only changes work too
+            Move-Item -LiteralPath "$to.byte-tmp" -Destination $from
+        }
+    }
+    Remove-Item -LiteralPath $UndoLog
+    Write-Host "Put back $($lines.Count) old names."
+    exit 0
+}
+
+if (-not (Test-Path -LiteralPath $Folder)) { Write-Host "Can't find $Folder. Change `$Folder in STEP 2."; exit 1 }
+
+# STEP 2: INSPECT
+$files = Get-ChildItem -LiteralPath $Folder -File | Where-Object {
+    -not $_.Name.StartsWith(".") -and ($OnlyTheseEndings.Count -eq 0 -or $OnlyTheseEndings -contains $_.Extension.ToLower())
+}
+$count = 0
+foreach ($file in $files) {
+    # STEP 3: DECIDE
+    $target = Get-NewName $file
+    if (-not $target -or $target -ceq $file.Name) { continue }
+    $count++
+    if ($ShowEachFile) {
+        $verb = if ($Apply) { "RENAMED" } else { "PLAN" }
+        Write-Host "  [$verb] $($file.Name)  ->  $target"
+    }
+    # STEP 4: ACT (only with -Apply)
+    if ($Apply) {
+        $dir = $file.DirectoryName
+        $dest = Join-Path $dir $target
+        $base = [IO.Path]::GetFileNameWithoutExtension($target); $ext = [IO.Path]::GetExtension($target); $n = 1
+        # never overwrite (but a capitals-only change is the same file, so that's fine)
+        while ((Test-Path -LiteralPath $dest) -and $target -ne $file.Name) { $dest = Join-Path $dir ("{0} ({1}){2}" -f $base, $n, $ext); $n++ }
+        Move-Item -LiteralPath $file.FullName -Destination "$($file.FullName).byte-tmp"   # two steps, so capital-only changes work too
+        Move-Item -LiteralPath "$($file.FullName).byte-tmp" -Destination $dest
+        Add-Content -LiteralPath $UndoLog -Value "$($file.FullName)`t$dest"
+    }
+}
+
+# STEP 5: VERIFY
+if ($Apply) { Write-Host "CASE CLOSED: renamed $count file(s). Changed your mind? -Undo" }
+else { Write-Host "PREVIEW ONLY: $count file(s) would be renamed. Run again with -Apply to do it." }

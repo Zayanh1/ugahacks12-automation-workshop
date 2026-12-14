@@ -1,0 +1,106 @@
+<#
+  <<TITLE>>
+  Built with Byte's Case Builder (UGAHacks 12) on <<DATE>>.
+
+  What it does: <<SUMMARY>>
+
+    powershell -ExecutionPolicy Bypass -File <<FILENAME>>           preview (changes nothing)
+    powershell -ExecutionPolicy Bypass -File <<FILENAME>> -Apply    do it for real
+    powershell -ExecutionPolicy Bypass -File <<FILENAME>> -Undo     put everything back (moves only)
+
+  Every automation is the same 5-step loop. Find each step below and change it!
+#>
+param([switch]$Apply, [switch]$Undo)
+
+# ------------------------------------------------------------------
+# STEP 1: TRIGGER - when does this run?
+# <<TRIGGER_NOTE>>
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 2: INSPECT - which folder does it look in?
+$Folder = <<FOLDER>>
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 3: DECIDE - your rules. The first one that matches wins.
+#   ".pdf"   -> matches files that END with .pdf
+#   "resume" -> matches files with "resume" ANYWHERE in the name
+$Rules = [ordered]@{
+<<RULES>>
+}
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 4: ACT - what is it allowed to do?
+$Action = "<<ACTION>>"   # "move" or "copy" (it never deletes anything)
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 5: VERIFY - how much should it tell you?
+$ShowEachFile = <<SHOW_EACH>>
+# ------------------------------------------------------------------
+
+$UndoLog = [IO.Path]::ChangeExtension($PSCommandPath, ".undo.tsv")
+
+if ($Undo) {
+    if (-not (Test-Path -LiteralPath $UndoLog)) { Write-Host "Nothing to undo."; exit 0 }
+    $lines = @(Get-Content -LiteralPath $UndoLog)
+    [array]::Reverse($lines)
+    foreach ($line in $lines) {
+        $from, $to = $line -split "`t"
+        if ((Test-Path -LiteralPath $to) -and -not (Test-Path -LiteralPath $from)) { Move-Item -LiteralPath $to -Destination $from }
+    }
+    Remove-Item -LiteralPath $UndoLog
+    Write-Host "Put $($lines.Count) files back."
+    exit 0
+}
+
+function Get-Folder($file) {
+    $name = $file.Name.ToLower()
+    foreach ($pattern in $Rules.Keys) {
+        $p = $pattern.ToLower()
+        if ($p.StartsWith(".") -and $name.EndsWith($p)) { return $Rules[$pattern] }
+        if (-not $p.StartsWith(".") -and $name.Contains($p)) { return $Rules[$pattern] }
+    }
+    return $null   # no rule matched: leave the file alone
+}
+
+if (-not (Test-Path -LiteralPath $Folder)) { Write-Host "Can't find $Folder. Change `$Folder in STEP 2."; exit 1 }
+Write-Host "Looking in $Folder"
+
+# STEP 2: INSPECT - every visible file in the folder (not subfolders)
+$files = Get-ChildItem -LiteralPath $Folder -File | Where-Object { -not $_.Name.StartsWith(".") }
+$counts = [ordered]@{}
+foreach ($file in $files) {
+    # STEP 3: DECIDE
+    $target = Get-Folder $file
+    if (-not $target) { continue }
+    if ($Action -eq "copy" -and (Test-Path -LiteralPath (Join-Path (Join-Path $Folder $target) $file.Name))) { continue }  # already copied
+    $counts[$target] = 1 + [int]$counts[$target]
+    if ($ShowEachFile) {
+        $verb = if ($Apply) { $Action.ToUpper() } else { "PLAN" }
+        Write-Host "  [$verb] $($file.Name)  ->  $target\"
+    }
+    # STEP 4: ACT (only with -Apply)
+    if ($Apply) {
+        $destDir = Join-Path $Folder $target
+        New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+        $dest = Join-Path $destDir $file.Name
+        $n = 1
+        while (Test-Path -LiteralPath $dest) { $dest = Join-Path $destDir ("{0} ({1}){2}" -f $file.BaseName, $n, $file.Extension); $n++ }
+        if ($Action -eq "copy") {
+            Copy-Item -LiteralPath $file.FullName -Destination $dest
+        } else {
+            Move-Item -LiteralPath $file.FullName -Destination $dest
+            Add-Content -LiteralPath $UndoLog -Value "$($file.FullName)`t$dest"
+        }
+    }
+}
+
+# STEP 5: VERIFY - report what happened
+foreach ($k in $counts.Keys) { Write-Host ("  {0,-20} {1} file(s)" -f $k, $counts[$k]) }
+$total = ($counts.Values | Measure-Object -Sum).Sum
+if (-not $total) { Write-Host "No files matched your rules. Try adding a rule in STEP 3." }
+elseif ($Apply) { Write-Host "CASE CLOSED: $($Action)d $total file(s)." }
+else { Write-Host "PREVIEW ONLY: $total file(s) would be $($Action)d. Run again with -Apply to do it." }

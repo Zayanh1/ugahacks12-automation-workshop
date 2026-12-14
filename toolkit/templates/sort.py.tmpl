@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""
+<<TITLE>>
+Built with Byte's Case Builder (UGAHacks 12) on <<DATE>>.
+
+What it does: <<SUMMARY>>
+
+    python <<FILENAME>>              preview (changes nothing)
+    python <<FILENAME>> --apply      do it for real
+    python <<FILENAME>> --undo       put everything back (moves only)
+
+Every automation is the same 5-step loop. Find each step below and change it!
+"""
+import json
+import shutil
+import sys
+import time
+from pathlib import Path
+
+APPLY = "--apply" in sys.argv
+UNDO = "--undo" in sys.argv
+
+# ------------------------------------------------------------------
+# STEP 1: TRIGGER - when does this run?
+# <<TRIGGER_NOTE>>
+WATCH_EVERY = <<WATCH_EVERY>>   # seconds between checks; 0 = run once and stop
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 2: INSPECT - which folder does it look in?
+FOLDER = Path(<<FOLDER>>).expanduser()
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 3: DECIDE - your rules. The first one that matches wins.
+#   ".pdf"   -> matches files that END with .pdf
+#   "resume" -> matches files with "resume" ANYWHERE in the name
+RULES = {
+<<RULES>>
+}
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 4: ACT - what is it allowed to do?
+ACTION = "<<ACTION>>"   # "move" or "copy" (it never deletes anything)
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 5: VERIFY - how much should it tell you?
+SHOW_EACH_FILE = <<SHOW_EACH>>
+# ------------------------------------------------------------------
+
+UNDO_LOG = Path(__file__).with_suffix(".undo.json")
+
+
+def pick_folder(file):
+    """STEP 3 in action: which folder (if any) does this file go in?"""
+    name = file.name.lower()
+    for pattern, folder in RULES.items():
+        pattern = pattern.lower()
+        if pattern.startswith(".") and name.endswith(pattern):
+            return folder
+        if not pattern.startswith(".") and pattern in name:
+            return folder
+    return None  # no rule matched: leave the file alone
+
+
+def free_name(path):
+    """Never overwrite: report.pdf -> report (1).pdf if needed."""
+    candidate, n = path, 1
+    while candidate.exists():
+        candidate = path.with_name(f"{path.stem} ({n}){path.suffix}")
+        n += 1
+    return candidate
+
+
+def undo():
+    if not UNDO_LOG.exists():
+        print("Nothing to undo.")
+        return
+    moves = json.loads(UNDO_LOG.read_text())
+    for src, dest in reversed(moves):
+        if Path(dest).exists() and not Path(src).exists():
+            shutil.move(dest, src)
+    UNDO_LOG.unlink()
+    print(f"Put {len(moves)} files back.")
+
+
+def run_once(already_seen):
+    # STEP 2: INSPECT - every visible file in the folder (not subfolders)
+    files = [f for f in sorted(FOLDER.iterdir())
+             if f.is_file() and not f.name.startswith(".") and f not in already_seen]
+
+    counts, log = {}, []
+    for file in files:
+        # STEP 3: DECIDE
+        folder = pick_folder(file)
+        if folder is None:
+            continue
+        if ACTION == "copy" and (FOLDER / folder / file.name).exists():
+            continue  # already copied on an earlier run
+        counts[folder] = counts.get(folder, 0) + 1
+        verb = ACTION.upper() if APPLY else "PLAN"
+        if SHOW_EACH_FILE:
+            print(f"  [{verb}] {file.name}  ->  {folder}/")
+
+        # STEP 4: ACT (only with --apply)
+        if APPLY:
+            dest = free_name(FOLDER / folder / file.name)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if ACTION == "copy":
+                shutil.copy2(file, dest)
+                already_seen.add(file)  # the original stays put; don't copy it again
+            else:
+                shutil.move(str(file), str(dest))
+                log.append([str(file), str(dest)])
+        else:
+            already_seen.add(file)
+
+    if log:
+        old = json.loads(UNDO_LOG.read_text()) if UNDO_LOG.exists() and WATCH_EVERY else []
+        UNDO_LOG.write_text(json.dumps(old + log, indent=2))
+
+    # STEP 5: VERIFY - report what happened
+    for folder, n in counts.items():
+        print(f"  {folder:<20} {n} file(s)")
+    return sum(counts.values())
+
+
+def main():
+    if UNDO:
+        undo()
+        return
+    if not FOLDER.is_dir():
+        sys.exit(f"Can't find {FOLDER}. Change FOLDER in STEP 2.")
+    print(f"Looking in {FOLDER}")
+    seen = set()
+    if WATCH_EVERY == 0:
+        total = run_once(seen)
+        if total == 0:
+            print("No files matched your rules. Try adding a rule in STEP 3.")
+        elif APPLY:
+            print(f"CASE CLOSED: {ACTION}d {total} file(s).")
+        else:
+            print(f"PREVIEW ONLY: {total} file(s) would be {ACTION}d. Run again with --apply to do it.")
+        return
+    print(f"Watching every {WATCH_EVERY} seconds. Press Ctrl+C to stop.")
+    try:
+        while True:
+            run_once(seen)
+            time.sleep(WATCH_EVERY)
+    except KeyboardInterrupt:
+        print("Stopped watching.")
+
+
+if __name__ == "__main__":
+    main()

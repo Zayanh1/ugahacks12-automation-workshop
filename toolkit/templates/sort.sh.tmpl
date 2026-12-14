@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# <<TITLE>>
+# Built with Byte's Case Builder (UGAHacks 12) on <<DATE>>.
+#
+# What it does: <<SUMMARY>>
+#
+#   bash <<FILENAME>>            preview (changes nothing)
+#   bash <<FILENAME>> --apply    do it for real
+#   bash <<FILENAME>> --undo     put everything back (moves only)
+#
+# Every automation is the same 5-step loop. Find each step below and change it!
+
+APPLY=0; UNDO=0
+case "$1" in --apply) APPLY=1 ;; --undo) UNDO=1 ;; esac
+
+# ------------------------------------------------------------------
+# STEP 1: TRIGGER - when does this run?
+# <<TRIGGER_NOTE>>
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 2: INSPECT - which folder does it look in?
+FOLDER=<<FOLDER>>
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 3: DECIDE - your rules. The first one that matches wins.
+#   *.pdf)     matches files that END with .pdf
+#   *resume*)  matches files with "resume" ANYWHERE in the name
+pick_folder() {
+  name="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  case "$name" in
+<<RULES>>
+    *) echo "" ;;   # no rule matched: leave the file alone
+  esac
+}
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 4: ACT - what is it allowed to do?
+ACTION="<<ACTION>>"   # "move" or "copy" (it never deletes anything)
+# ------------------------------------------------------------------
+
+# ------------------------------------------------------------------
+# STEP 5: VERIFY - how much should it tell you?
+SHOW_EACH_FILE=<<SHOW_EACH>>
+# ------------------------------------------------------------------
+
+UNDO_LOG="${0%.*}.undo.tsv"
+TAB="$(printf '\t')"
+
+if [ "$UNDO" -eq 1 ]; then
+  [ -f "$UNDO_LOG" ] || { echo "Nothing to undo."; exit 0; }
+  n=0
+  while IFS="$TAB" read -r from to; do
+    if [ -e "$to" ] && [ ! -e "$from" ]; then mv "$to" "$from" && n=$((n + 1)); fi
+  done <<EOF
+$(awk '{ line[NR] = $0 } END { for (i = NR; i > 0; i--) print line[i] }' "$UNDO_LOG")
+EOF
+  rm -f "$UNDO_LOG"
+  echo "Put $n files back."
+  exit 0
+fi
+
+free_name() {   # never overwrite: report.pdf -> report (1).pdf
+  dir="$1"; name="$2"
+  case "$name" in *.*) base="${name%.*}"; ext=".${name##*.}" ;; *) base="$name"; ext="" ;; esac
+  dest="$dir/$name"; n=1
+  while [ -e "$dest" ]; do dest="$dir/$base ($n)$ext"; n=$((n + 1)); done
+  printf '%s' "$dest"
+}
+
+[ -d "$FOLDER" ] || { echo "Can't find $FOLDER. Change FOLDER in STEP 2."; exit 1; }
+echo "Looking in $FOLDER"
+total=0; summary=""
+
+# STEP 2: INSPECT - every visible file in the folder (not subfolders)
+for path in "$FOLDER"/*; do
+  [ -f "$path" ] || continue
+  name="$(basename "$path")"
+
+  # STEP 3: DECIDE
+  target="$(pick_folder "$name")"
+  [ -n "$target" ] || continue
+  if [ "$ACTION" = "copy" ] && [ -e "$FOLDER/$target/$name" ]; then continue; fi   # already copied
+  total=$((total + 1))
+  summary="$summary$target
+"
+  if [ "$SHOW_EACH_FILE" -eq 1 ]; then
+    if [ "$APPLY" -eq 1 ]; then verb="$(printf '%s' "$ACTION" | tr '[:lower:]' '[:upper:]')"; else verb="PLAN"; fi
+    echo "  [$verb] $name  ->  $target/"
+  fi
+
+  # STEP 4: ACT (only with --apply)
+  if [ "$APPLY" -eq 1 ]; then
+    mkdir -p "$FOLDER/$target"
+    dest="$(free_name "$FOLDER/$target" "$name")"
+    if [ "$ACTION" = "copy" ]; then
+      cp -p "$path" "$dest"
+    else
+      mv "$path" "$dest" && printf '%s\t%s\n' "$path" "$dest" >> "$UNDO_LOG"
+    fi
+  fi
+done
+
+# STEP 5: VERIFY - report what happened
+printf '%s' "$summary" | sort | uniq -c | while read -r count folder; do
+  printf '  %-20s %s file(s)\n' "$folder" "$count"
+done
+if [ "$total" -eq 0 ]; then echo "No files matched your rules. Try adding a rule in STEP 3."
+elif [ "$APPLY" -eq 1 ]; then echo "CASE CLOSED: ${ACTION}d $total file(s)."
+else echo "PREVIEW ONLY: $total file(s) would be ${ACTION}d. Run again with --apply to do it."; fi
