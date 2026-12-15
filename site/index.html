@@ -88,7 +88,9 @@ button,input,select,textarea{font:inherit;font-size:16px}
 /* caution tape */
 .tape-wrap{overflow:hidden;margin-top:-12px;padding:12px 0;position:relative;z-index:3}
 .tape{background:var(--gold);color:var(--ink);font-family:var(--head);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;padding:9px 0;transform:rotate(-1.2deg);margin:0 -20px;border-block:4px solid var(--ink);letter-spacing:.06em}
-.tape span{display:inline-block;padding-left:12px}
+.tape-track{display:flex;width:max-content;animation:tape-roll 54s linear infinite}
+.tape span{flex:none;padding-right:.4em}
+@keyframes tape-roll{to{transform:translateX(-50%)}}
 
 /* ---------- generic pieces ---------- */
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px);align-items:start}
@@ -254,7 +256,7 @@ footer h3{color:var(--gold);font-size:22px}
 footer a{color:var(--paper)}
 @media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
 
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.tape-track{animation:none}}
 </style>
 </head>
 <body>
@@ -288,7 +290,7 @@ footer a{color:var(--paper)}
     </div>
   </div>
 </section>
-<div class="tape-wrap" aria-hidden="true"><div class="tape"><span>CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION ///</span></div></div>
+<div class="tape-wrap" aria-hidden="true"><div class="tape"><div class="tape-track"><span>CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION ///</span><span>CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION /// CLASSIFIED MISSION ///</span></div></div></div>
 
 <!-- hook -->
 <section class="band" id="hook">
